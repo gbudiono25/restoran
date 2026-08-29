@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Kanaya Resto & Café - Interactive Script
+   Senja Resto & Café - Interactive Script
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const notes = document.getElementById('res-notes').value || '-';
 
       const waNumber = '6281231333237';
-      const message = `Halo Kanaya Resto & Café, saya ingin melakukan Reservasi Meja:%0A` +
+      const message = `Halo Senja Resto & Café, saya ingin melakukan Reservasi Meja:%0A` +
                       `👤 Nama: ${encodeURIComponent(name)}%0A` +
                       `📞 No. WA: ${encodeURIComponent(phone)}%0A` +
                       `📅 Tanggal: ${encodeURIComponent(date)}%0A` +
