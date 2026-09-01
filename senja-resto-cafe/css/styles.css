@@ -250,7 +250,7 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 90vh;
   display: flex;
   align-items: center;
-  background: linear-gradient(135deg, rgba(17, 57, 33, 0.88), rgba(15, 23, 42, 0.82)), url('../assets/images/kanaya-head.jpg') center/cover no-repeat;
+  background: linear-gradient(135deg, rgba(17, 57, 33, 0.88), rgba(15, 23, 42, 0.82)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
   color: var(--white);
   padding-top: 100px;
 }

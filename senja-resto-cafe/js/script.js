@@ -66,30 +66,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 4. WhatsApp Reservation Form Handler
+  // 4. WhatsApp Reservation Form Handler (Demo Mode)
   const reservationForm = document.getElementById('reservation-form');
 
   if (reservationForm) {
     reservationForm.addEventListener('submit', (e) => {
       e.preventDefault();
-
-      const name = document.getElementById('res-name').value;
-      const phone = document.getElementById('res-phone').value;
-      const date = document.getElementById('res-date').value;
-      const time = document.getElementById('res-time').value;
-      const guests = document.getElementById('res-guests').value;
-      const notes = document.getElementById('res-notes').value || '-';
-
-      const waNumber = '6281231333237';
-      const message = `Halo Senja Resto & Café, saya ingin melakukan Reservasi Meja:%0A` +
-                      `👤 Nama: ${encodeURIComponent(name)}%0A` +
-                      `📞 No. WA: ${encodeURIComponent(phone)}%0A` +
-                      `📅 Tanggal: ${encodeURIComponent(date)}%0A` +
-                      `⏰ Jam: ${encodeURIComponent(time)}%0A` +
-                      `👥 Jumlah Tamu: ${encodeURIComponent(guests)} Orang%0A` +
-                      `📝 Catatan: ${encodeURIComponent(notes)}`;
-
-      window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+      alert('WhatsApp tidak diaktifkan untuk website demo ini.');
     });
   }
 });
