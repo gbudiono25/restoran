@@ -984,9 +984,9 @@ textarea.form-control {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background-color: rgba(55, 146, 55, 0.1);
-  border: 1px solid rgba(55, 146, 55, 0.3);
-  color: var(--primary-dark) !important;
+  background-color: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86efac !important;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: 0.78rem;
@@ -1001,9 +1001,9 @@ textarea.form-control {
 
 .btn-demo-red:hover,
 .btn-demo-badge:hover {
-  background-color: rgba(55, 146, 55, 0.18);
-  border-color: var(--primary-green);
-  color: var(--primary-dark) !important;
+  background-color: rgba(34, 197, 94, 0.22);
+  border-color: #4ade80;
+  color: #ffffff !important;
 }
 
 /* Disclaimer Box Styling */
