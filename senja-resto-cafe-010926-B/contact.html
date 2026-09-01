@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact & Reservasi - Senja Resto & Café</title>
+  <meta name="description" content="Kontak & Formulir Reservasi Meja Senja Resto & Café Bekasi. Reservasi via WhatsApp 0812-3133-3237.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="site-logo">
+        <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="testimonial.html" class="nav-link">Testimonial</a>
+        <a href="contact.html" class="nav-link active">Contact</a>
+      </nav>
+      <div class="header-cta">
+        <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+      </div>
+      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- Page Banner -->
+  <section class="page-header-banner">
+    <div class="container">
+      <h1>Kontak & Reservasi Meja</h1>
+      <div class="breadcrumb">
+        <a href="index.html">Home</a> / <span>Contact Us</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact & Reservation Form Section -->
+  <section class="section-padding">
+    <div class="container">
+      <div class="contact-grid">
+        <!-- Left: Contact Details -->
+        <div class="contact-info-card">
+          <span class="section-subtitle">Informasi Kontak</span>
+          <h2>Hubungi Tim Senja</h2>
+          <p style="margin-bottom: 30px; color: #475569;">
+            Silakan hubungi kami untuk informasi reservasi meja keluarga, paket katering, atau booking event venue.
+          </p>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="contact-info-text">
+              <h5>Alamat Lokasi</h5>
+              <p>Jl. Wibawa Mukti No.999, Jatiasih, Bekasi</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fab fa-whatsapp"></i></div>
+            <div class="contact-info-text">
+              <h5>WhatsApp Admin</h5>
+              <p>0812 3133 3237</p>
+            </div>
+          </div>
+
+          <div class="contact-info-item">
+            <div class="contact-info-icon"><i class="fas fa-clock"></i></div>
+            <div class="contact-info-text">
+              <h5>Jam Operasional</h5>
+              <p>Senin - Minggu: 08:00 - 23:00 WIB</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 30px;">
+            <a href="https://maps.app.goo.gl/vLxSUVJrtKU6yRCb7" target="_blank" class="btn btn-secondary" style="width: 100%;">
+              <i class="fas fa-map-marked-alt"></i> Buka Petunjuk Arah Google Maps
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Form -->
+        <div class="reservation-form">
+          <h3 style="margin-bottom: 8px;">Formulir Reservasi Meja</h3>
+          <p style="color: #64748B; font-size: 0.9rem; margin-bottom: 25px;">Pemesanan meja akan terhubung langsung ke WhatsApp Admin.</p>
+
+          <form id="reservation-form">
+            <div class="form-group">
+              <label for="res-name">Nama Lengkap *</label>
+              <input type="text" id="res-name" class="form-control" placeholder="Contoh: Andi Wijaya" required>
+            </div>
+
+            <div class="form-group">
+              <label for="res-phone">No. WhatsApp *</label>
+              <input type="tel" id="res-phone" class="form-control" placeholder="Contoh: 081234567890" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <div class="form-group">
+                <label for="res-date">Tanggal *</label>
+                <input type="date" id="res-date" class="form-control" required>
+              </div>
+
+              <div class="form-group">
+                <label for="res-time">Jam Kedatangan *</label>
+                <input type="time" id="res-time" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="res-guests">Jumlah Tamu (Orang) *</label>
+              <input type="number" id="res-guests" class="form-control" min="1" max="100" value="2" required>
+            </div>
+
+            <div class="form-group">
+              <label for="res-notes">Catatan Tambahan (Opsional)</label>
+              <textarea id="res-notes" class="form-control" placeholder="Misal: Minta tempat duduk outdoor dekat taman..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: 8px;">
+              <i class="fab fa-whatsapp" style="font-size: 1.1rem; margin-right: 6px;"></i> Kirim Reservasi via WhatsApp
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <!-- Demo Banner Identifier -->
+      <div class="demo-banner-container text-center">
+        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN & CAFÉ | KHANIA STUDIO</span>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-about">
+          <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+          <p>Senja Resto & Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
+        </div>
+        <div class="footer-widget">
+          <h5>Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="testimonial.html">Testimonial</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-widget">
+          <h5>Jam Operasional</h5>
+          <p style="font-size: 0.9rem;">Senin - Minggu: 08:00 - 23:00 WIB</p>
+        </div>
+        <div class="footer-widget">
+          <h5>Alamat</h5>
+          <p style="font-size: 0.9rem;">Jl. Wibawa Mukti No.999, Jatiasih, Bekasi</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Senja Resto & Café. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

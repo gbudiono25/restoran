@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Dark - Senja Resto & Café</title>
+  <meta name="description" content="Pilihan menu Senja Resto & Café versi Dark Theme.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="site-logo">
+        <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="testimonial.html" class="nav-link">Testimonial</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+      <div class="header-cta">
+        <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+      </div>
+      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
+    </div>
+  </header>
+
+  <!-- Page Banner -->
+  <section class="page-header-banner">
+    <div class="container">
+      <h1>Our Menu (Dark Theme)</h1>
+      <div class="breadcrumb">
+        <a href="index.html">Home</a> / <span>Menu Dark</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Menu Content Section -->
+  <section class="menu-section section-padding">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Pilihan Kuliner Khas</span>
+        <h2 class="section-title" style="color: #fff;">Get Relax. Eat.</h2>
+        <p class="section-description" style="color: #94A3B8;">
+          Sajian menu hidangan lezat Senja dalam tampilan elegan tema gelap (Dark Theme).
+        </p>
+      </div>
+
+      <!-- Search Box -->
+      <div class="menu-search-box">
+        <i class="fas fa-search"></i>
+        <input type="text" id="menu-search" placeholder="Cari nama menu..." style="background-color: #1E293B; border-color: #334155; color: #fff;">
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="menu-filter-bar">
+        <button class="filter-btn active" data-filter="all">Semua Menu</button>
+        <button class="filter-btn" data-filter="western">Western & Steak</button>
+        <button class="filter-btn" data-filter="indonesian">Nusantara & Asian</button>
+        <button class="filter-btn" data-filter="dessert">Dessert & Snacks</button>
+        <button class="filter-btn" data-filter="beverage">Coffee & Drinks</button>
+      </div>
+
+      <!-- Menu Grid -->
+      <div class="menu-grid" id="menu-container">
+        <!-- Item 1 -->
+        <div class="menu-card" data-category="western">
+          <div class="menu-card-img">
+            <img src="assets/images/IMG_9594-768x512.jpg" alt="Sirloin Steak (AUS) 200G">
+            <span class="menu-card-badge">Chef Selection</span>
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Sirloin Steak (AUS) 200G</h3>
+            <p class="menu-card-desc">Daging sirloin pilihan Australia dengan marbling lezat, dipanggang sempurna dengan saus mushroom / blackpepper.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 125.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 2 -->
+        <div class="menu-card" data-category="western">
+          <div class="menu-card-img">
+            <img src="assets/images/IMG_9390-768x512.jpg" alt="Tenderloin (AUS) Tournedos">
+            <span class="menu-card-badge">Premium Steak</span>
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Tenderloin (AUS) / Tournedos</h3>
+            <p class="menu-card-desc">Daging tenderloin super empuk rendah lemak dipadukan dengan kentang goreng krispi & tumis sayuran segar.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 115.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 3 -->
+        <div class="menu-card" data-category="western">
+          <div class="menu-card-img">
+            <img src="assets/images/IMG_9013-768x512.jpg" alt="Lasagna Panggang">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Lasagna Panggang</h3>
+            <p class="menu-card-desc">Pasta lasagna saus bolognaise berdaging tebal disiram keju keju mozarella melted yang melimpah.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 28.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 4 -->
+        <div class="menu-card" data-category="indonesian">
+          <div class="menu-card-img">
+            <img src="assets/images/IMG_9633-768x512.jpg" alt="Beef Teriyaki Set">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Beef Teriyaki Set</h3>
+            <p class="menu-card-desc">Set sajian gaya Jepang: irisan daging sapi empuk saus manis gurih khas Teriyaki lengkap dengan nasi putih & salad.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 65.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 5 -->
+        <div class="menu-card" data-category="indonesian">
+          <div class="menu-card-img">
+            <img src="assets/images/KA-382-1-768x512.png" alt="Oxtail Fried Rice">
+            <span class="menu-card-badge">Favorite Local</span>
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Oxtail Fried Rice</h3>
+            <p class="menu-card-desc">Nasi goreng rempah harum dengan topping buntut sapi empuk gurih, telur mata sapi, emping & acar.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 65.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 6 -->
+        <div class="menu-card" data-category="indonesian">
+          <div class="menu-card-img">
+            <img src="assets/images/AZR07559-1-768x512.png" alt="Rib Fried Rice">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Rib Fried Rice</h3>
+            <p class="menu-card-desc">Nasi goreng iga bakar bumbu meresap manis gurih lengkap dengan sambal khas Senja Resto.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 65.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 7 -->
+        <div class="menu-card" data-category="dessert">
+          <div class="menu-card-img">
+            <img src="assets/images/nyus-cheesy-fruits-cake.png" alt="Mille Crepes Fruit">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Mille Crepes Vanilla</h3>
+            <p class="menu-card-desc">Kue crepe berlapis cream halus aroma vanilla dan buah segar untuk pelengkap pencuci mulut.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 25.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 8 -->
+        <div class="menu-card" data-category="western">
+          <div class="menu-card-img">
+            <img src="assets/images/food-on-white-plate.png" alt="Pizza Senja Special">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Pizza Senja Special</h3>
+            <p class="menu-card-desc">Pizza khas Senja dengan saus keju spesial, sosis, pepperoni, jamur, dan keju melted berlimpah.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 47.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item 9 -->
+        <div class="menu-card" data-category="beverage">
+          <div class="menu-card-img">
+            <img src="assets/images/bg-image-cake-and-coffee.png" alt="Kopi Senja Signature">
+          </div>
+          <div class="menu-card-body">
+            <h3 class="menu-card-title">Kopi Susu Senja</h3>
+            <p class="menu-card-desc">Perpaduan espresso arabika segar dan susu creamy gula aren racikan barista Senja.</p>
+            <div class="menu-card-footer">
+              <span class="menu-card-price">Rp 26.000</span>
+              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <!-- Demo Banner Identifier -->
+      <div class="demo-banner-container text-center">
+        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN & CAFÉ | KHANIA STUDIO</span>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-about">
+          <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+          <p>Senja Resto & Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
+        </div>
+        <div class="footer-widget">
+          <h5>Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="testimonial.html">Testimonial</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-widget">
+          <h5>Jam Operasional</h5>
+          <p style="font-size: 0.9rem;">Senin - Minggu: 08:00 - 23:00 WIB</p>
+        </div>
+        <div class="footer-widget">
+          <h5>Alamat</h5>
+          <p style="font-size: 0.9rem;">Jl. Wibawa Mukti No.999, Jatiasih, Bekasi</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Senja Resto & Café. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
