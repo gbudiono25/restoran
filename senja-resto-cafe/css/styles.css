@@ -669,6 +669,14 @@ body.dark-theme .filter-btn:hover, body.dark-theme .filter-btn.active {
   height: 48px;
   border-radius: 50%;
   object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(55, 146, 55, 0.12);
+  color: var(--primary-green);
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .testimonial-info h6 {
