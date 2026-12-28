@@ -27,10 +27,17 @@
         <a href="testimonial.html" class="nav-link">Testimonial</a>
         <a href="contact.html" class="nav-link active">Contact</a>
       </nav>
-      <div class="header-cta">
-        <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+      <div class="header-actions">
+        <a href="cart.html" class="header-cart-btn" aria-label="Lihat Keranjang Belanja">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-btn-label">Keranjang</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <div class="header-cta">
+          <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+        </div>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
       </div>
-      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
     </div>
   </header>
 
@@ -68,7 +75,7 @@
             <div class="contact-info-icon"><i class="fab fa-whatsapp"></i></div>
             <div class="contact-info-text">
               <h5>WhatsApp Admin</h5>
-              <p>0812-XXXX-XXXX</p>
+              <p id="contact-wa-display">0852-8693-9234</p>
             </div>
           </div>
 
@@ -120,7 +127,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; border-radius: 8px;">
-              <i class="fab fa-whatsapp" style="font-size: 1.1rem; margin-right: 6px;"></i> KIRIM RESERVASI VIA WHATSAPP (DEMO)
+              <i class="fab fa-whatsapp" style="font-size: 1.1rem; margin-right: 6px;"></i> KIRIM RESERVASI VIA WHATSAPP
             </button>
           </form>
         </div>
@@ -150,6 +157,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Keranjang</a></li>
             <li><a href="testimonial.html">Testimonial</a></li>
             <li><a href="contact.html">Contact Us</a></li>
           </ul>
@@ -177,6 +185,9 @@
     </div>
   </footer>
 
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>

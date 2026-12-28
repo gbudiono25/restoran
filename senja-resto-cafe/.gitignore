@@ -1,0 +1,6 @@
+.env
+.env.local
+.env.*.local
+backend-php/config.local.php
+.vercel
+node_modules

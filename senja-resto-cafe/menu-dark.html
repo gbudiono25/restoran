@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daftar Menu - Senja Resto & Café</title>
-  <meta name="description" content="Pilihan menu lengkap Senja Resto & Café: Steak Australia, Lasagna, Nasi Goreng Buntut, Pizza, Dessert & Kopi Nikmat.">
-  
+  <title>Daftar Menu (Dark) - Senja Resto & Café</title>
+  <meta name="description" content="Pilihan menu lengkap Senja Resto & Café tema gelap: Steak Australia, Lasagna, Nasi Goreng Buntut, Pizza, Dessert & Kopi Nikmat.">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body class="dark-theme">
 
   <!-- Header -->
   <header class="site-header">
@@ -27,10 +27,17 @@
         <a href="testimonial.html" class="nav-link">Testimonial</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
-      <div class="header-cta">
-        <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+      <div class="header-actions">
+        <a href="cart.html" class="header-cart-btn" aria-label="Lihat Keranjang Belanja">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-btn-label">Keranjang</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <div class="header-cta">
+          <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+        </div>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
       </div>
-      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
     </div>
   </header>
 
@@ -39,7 +46,7 @@
     <div class="container">
       <h1>Our Menu</h1>
       <div class="breadcrumb">
-        <a href="index.html">Home</a> / <span>Menu Light</span>
+        <a href="index.html">Home</a> / <span>Menu Dark</span>
       </div>
     </div>
   </section>
@@ -51,180 +58,225 @@
         <span class="section-subtitle">Pilihan Kuliner Khas</span>
         <h2 class="section-title">Get Relax. Eat.</h2>
         <p class="section-description">
-          Cari dan pilih hidangan favorit Anda dari racikan dapur profesional Senja Resto.
+          Cari dan pilih hidangan favorit Anda dari racikan dapur profesional Senja Resto. Tambahkan langsung ke keranjang untuk pemesanan online.
         </p>
       </div>
 
       <!-- Search Box -->
       <div class="menu-search-box">
         <i class="fas fa-search"></i>
-        <input type="text" id="menu-search" placeholder="Cari nama menu (misal: Steak, Lasagna, Nasi Goreng)...">
+        <input type="text" id="menu-search" placeholder="Cari menu (Steak, Lasagna, Kopi)...">
       </div>
 
       <!-- Filter Bar -->
       <div class="menu-filter-bar">
         <button class="filter-btn active" data-filter="all">Semua Menu</button>
-        <button class="filter-btn" data-filter="western">Western & Steak</button>
-        <button class="filter-btn" data-filter="indonesian">Nusantara & Asian</button>
-        <button class="filter-btn" data-filter="dessert">Dessert & Snacks</button>
-        <button class="filter-btn" data-filter="beverage">Coffee & Drinks</button>
+        <button class="filter-btn" data-filter="western">Western &amp; Steak</button>
+        <button class="filter-btn" data-filter="indonesian">Nusantara &amp; Asian</button>
+        <button class="filter-btn" data-filter="dessert">Dessert &amp; Snacks</button>
+        <button class="filter-btn" data-filter="beverage">Coffee &amp; Drinks</button>
       </div>
 
       <!-- Menu Grid -->
       <div class="menu-grid" id="menu-container">
         <!-- Item 1 -->
-        <div class="menu-card" data-category="western">
+        <div class="menu-card" data-category="western" data-product-id="sirloin-steak-aus-200g">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80" alt="Sirloin Steak (AUS) 200G">
             <span class="menu-card-badge">Chef Selection</span>
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Western &amp; Steak</span>
             <h3 class="menu-card-title">Sirloin Steak (AUS) 200G</h3>
             <p class="menu-card-desc">Daging sirloin pilihan Australia dengan marbling lezat, dipanggang sempurna dengan saus mushroom / blackpepper.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 125.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="sirloin-steak-aus-200g">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 2 -->
-        <div class="menu-card" data-category="western">
+        <div class="menu-card" data-category="western" data-product-id="tenderloin-aus-tournedos">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80" alt="Tenderloin (AUS) Tournedos">
             <span class="menu-card-badge">Premium Steak</span>
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Western &amp; Steak</span>
             <h3 class="menu-card-title">Tenderloin (AUS) / Tournedos</h3>
-            <p class="menu-card-desc">Daging tenderloin super empuk rendah lemak dipadukan dengan kentang goreng krispi & tumis sayuran segar.</p>
+            <p class="menu-card-desc">Daging tenderloin super empuk rendah lemak dipadukan dengan kentang goreng krispi &amp; tumis sayuran segar.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 115.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="tenderloin-aus-tournedos">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 3 -->
-        <div class="menu-card" data-category="western">
+        <div class="menu-card" data-category="western" data-product-id="lasagna-panggang">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=600&q=80" alt="Lasagna Panggang">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Western &amp; Steak</span>
             <h3 class="menu-card-title">Lasagna Panggang</h3>
-            <p class="menu-card-desc">Pasta lasagna saus bolognaise berdaging tebal disiram keju keju mozarella melted yang melimpah.</p>
+            <p class="menu-card-desc">Pasta lasagna saus bolognaise berdaging tebal disiram keju mozarella melted yang melimpah.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 28.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="lasagna-panggang">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 4 -->
-        <div class="menu-card" data-category="indonesian">
+        <div class="menu-card" data-category="indonesian" data-product-id="beef-teriyaki-set">
           <div class="menu-card-img">
             <img src="assets/images/menu/beef-teriyaki-set.jpg" alt="Beef Teriyaki Set">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Nusantara &amp; Asian</span>
             <h3 class="menu-card-title">Beef Teriyaki Set</h3>
-            <p class="menu-card-desc">Set sajian gaya Jepang: irisan daging sapi empuk saus manis gurih khas Teriyaki lengkap dengan nasi putih & salad.</p>
+            <p class="menu-card-desc">Set sajian gaya Jepang: irisan daging sapi empuk saus manis gurih khas Teriyaki lengkap dengan nasi putih &amp; salad.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 65.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="beef-teriyaki-set">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 5 -->
-        <div class="menu-card" data-category="indonesian">
+        <div class="menu-card" data-category="indonesian" data-product-id="oxtail-fried-rice">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80" alt="Oxtail Fried Rice">
             <span class="menu-card-badge">Favorite Local</span>
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Nusantara &amp; Asian</span>
             <h3 class="menu-card-title">Oxtail Fried Rice</h3>
-            <p class="menu-card-desc">Nasi goreng rempah harum dengan topping buntut sapi empuk gurih, telur mata sapi, emping & acar.</p>
+            <p class="menu-card-desc">Nasi goreng rempah harum dengan topping buntut sapi empuk gurih, telur mata sapi, emping &amp; acar.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 65.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="oxtail-fried-rice">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 6 -->
-        <div class="menu-card" data-category="indonesian">
+        <div class="menu-card" data-category="indonesian" data-product-id="rib-fried-rice">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=80" alt="Rib Fried Rice">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Nusantara &amp; Asian</span>
             <h3 class="menu-card-title">Rib Fried Rice</h3>
             <p class="menu-card-desc">Nasi goreng iga bakar bumbu meresap manis gurih lengkap dengan sambal khas Senja Resto.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 65.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="rib-fried-rice">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 7 -->
-        <div class="menu-card" data-category="dessert">
+        <div class="menu-card" data-category="dessert" data-product-id="mille-crepes-vanilla">
           <div class="menu-card-img">
             <img src="assets/images/mille-crepes.jpg" alt="Mille Crepes Vanilla">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Dessert &amp; Snacks</span>
             <h3 class="menu-card-title">Mille Crepes Vanilla</h3>
             <p class="menu-card-desc">Kue crepe berlapis cream halus aroma vanilla dan buah segar untuk pelengkap pencuci mulut.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 25.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="mille-crepes-vanilla">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 8 -->
-        <div class="menu-card" data-category="western">
+        <div class="menu-card" data-category="western" data-product-id="pizza-senja">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80" alt="Pizza Senja">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Western &amp; Steak</span>
             <h3 class="menu-card-title">Pizza Senja</h3>
             <p class="menu-card-desc">Pizza khas Senja dengan saus keju spesial, sosis, pepperoni, jamur, dan keju melted berlimpah.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 47.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="pizza-senja">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
 
         <!-- Item 9 -->
-        <div class="menu-card" data-category="beverage">
+        <div class="menu-card" data-category="beverage" data-product-id="kopi-susu-senja">
           <div class="menu-card-img">
             <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80" alt="Kopi Susu Senja">
           </div>
           <div class="menu-card-body">
+            <span class="menu-card-category">Coffee &amp; Drinks</span>
             <h3 class="menu-card-title">Kopi Susu Senja</h3>
             <p class="menu-card-desc">Perpaduan espresso arabika segar dan susu creamy gula aren racikan barista Senja.</p>
             <div class="menu-card-footer">
               <span class="menu-card-price">Rp 26.000</span>
-              <a href="contact.html" class="btn btn-primary" style="padding: 6px 14px; font-size: 0.75rem;">Pesan</a>
+              <button type="button" class="btn btn-primary btn-add-to-cart" data-product-id="kopi-susu-senja">
+                <i class="fas fa-cart-plus"></i> Tambah ke Keranjang
+              </button>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Empty Search State -->
+      <div id="menu-empty-search" class="menu-empty-search" style="display: none;">
+        <i class="fas fa-search"></i>
+        <h3>Menu Tidak Ditemukan</h3>
+        <p>Coba kata kunci lain atau pilih kategori "Semua Menu".</p>
+      </div>
     </div>
   </section>
+
+  <!-- Floating Cart Summary Bar -->
+  <div id="floating-cart-bar" class="floating-cart-bar" aria-live="polite">
+    <div class="floating-cart-info">
+      <span data-floating-count>0 item</span>
+      <strong data-floating-total>Rp 0</strong>
+    </div>
+    <a href="cart.html" class="btn btn-primary">
+      <i class="fas fa-shopping-bag"></i> Lihat Keranjang
+    </a>
+  </div>
 
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
       <!-- Demo Banner Identifier -->
       <div class="demo-banner-container text-center">
-        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN & CAFÉ | KHANIA STUDIO</span>
+        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN &amp; CAFÉ | KHANIA STUDIO</span>
       </div>
 
       <div class="footer-grid">
         <div class="footer-about">
           <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
-          <p>Senja Resto & Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
+          <p>Senja Resto &amp; Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
           <div class="social-links">
             <a href="index.html" class="social-icon" aria-label="Home"><i class="fas fa-home"></i></a>
           </div>
@@ -235,6 +287,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Keranjang</a></li>
             <li><a href="testimonial.html">Testimonial</a></li>
             <li><a href="contact.html">Contact Us</a></li>
           </ul>
@@ -257,11 +310,14 @@
       </div>
 
       <div class="footer-bottom" style="margin-top: 20px;">
-        <p>&copy; 2026 Senja Resto & Café. All Rights Reserved.</p>
+        <p>&copy; 2026 Senja Resto &amp; Café. All Rights Reserved.</p>
       </div>
     </div>
   </footer>
 
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>

@@ -27,10 +27,17 @@
         <a href="testimonial.html" class="nav-link">Testimonial</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
-      <div class="header-cta">
-        <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+      <div class="header-actions">
+        <a href="cart.html" class="header-cart-btn" aria-label="Lihat Keranjang Belanja">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-btn-label">Keranjang</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <div class="header-cta">
+          <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+        </div>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
       </div>
-      <button class="mobile-toggle" id="mobile-toggle"><i class="fas fa-bars"></i></button>
     </div>
   </header>
 
@@ -141,6 +148,7 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="about.html">About Us</a></li>
             <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Keranjang</a></li>
             <li><a href="testimonial.html">Testimonial</a></li>
             <li><a href="contact.html">Contact Us</a></li>
           </ul>
@@ -175,6 +183,9 @@
     </div>
   </footer>
 
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout Pesanan - Senja Resto & Café</title>
+  <meta name="description" content="Lengkapi data pemesanan Anda dan kirim ringkasan pesanan Senja Resto & Café langsung melalui WhatsApp Admin.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="site-logo">
+        <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+      </a>
+      <nav class="nav-menu" id="nav-menu">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="about.html" class="nav-link">About Us</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="testimonial.html" class="nav-link">Testimonial</a>
+        <a href="contact.html" class="nav-link">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a href="cart.html" class="header-cart-btn" aria-label="Lihat Keranjang Belanja">
+          <i class="fas fa-shopping-bag"></i>
+          <span class="cart-btn-label">Keranjang</span>
+          <span class="cart-badge" data-cart-count>0</span>
+        </a>
+        <div class="header-cta">
+          <a href="contact.html" class="btn btn-primary">Reservasi Sekarang</a>
+        </div>
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Banner -->
+  <section class="page-header-banner">
+    <div class="container">
+      <h1>Checkout Pesanan</h1>
+      <div class="breadcrumb">
+        <a href="index.html">Home</a> / <a href="cart.html">Keranjang</a> / <span>Checkout</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout Section -->
+  <section class="section-padding checkout-page-section">
+    <div class="container">
+      <!-- Empty Cart Guard -->
+      <div id="checkout-empty-state" class="empty-state-card" style="display: none;">
+        <div class="empty-state-icon">
+          <i class="fas fa-receipt"></i>
+        </div>
+        <h2>Belum Ada Pesanan untuk Di-Checkout</h2>
+        <p>Keranjang belanja Anda masih kosong. Silakan pilih menu terlebih dahulu sebelum melanjutkan checkout.</p>
+        <a href="menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Pilih Menu Sekarang</a>
+      </div>
+
+      <!-- Order Confirmation Panel (shown after submitting) -->
+      <div id="order-confirmation-panel" class="order-confirmation-panel" style="display: none;">
+        <div class="confirm-header">
+          <div class="confirm-icon"><i class="fab fa-whatsapp"></i></div>
+          <div>
+            <h2>Ringkasan Pesanan Siap Dikirim</h2>
+            <p>Nomor Referensi: <strong id="confirm-order-ref">-</strong></p>
+          </div>
+        </div>
+
+        <p class="confirm-instruction">
+          Tab WhatsApp Admin telah disiapkan dengan format pesanan Anda. <strong>Silakan tekan tombol Kirim di aplikasi WhatsApp</strong> untuk menyelesaikan pemesanan. Jika tab WhatsApp tidak terbuka otomatis, gunakan tombol di bawah ini.
+        </p>
+
+        <div id="confirm-email-status" class="email-status-badge pending"></div>
+
+        <div class="confirm-preview-box">
+          <h4>Pratinjau Pesan WhatsApp</h4>
+          <pre id="confirm-message-preview"></pre>
+        </div>
+
+        <div class="confirm-actions">
+          <a id="confirm-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+            <i class="fab fa-whatsapp"></i> Buka WhatsApp Admin Sekarang
+          </a>
+          <button type="button" id="btn-clear-after-order" class="btn btn-outline-dark">
+            <i class="fas fa-check"></i> Selesai &amp; Kosongkan Keranjang
+          </button>
+        </div>
+      </div>
+
+      <!-- Checkout Grid -->
+      <div id="checkout-grid" class="checkout-layout-grid" style="display: none;">
+        <!-- Left: Customer Form -->
+        <div class="checkout-form-card">
+          <h2>Data Pelanggan</h2>
+          <p class="checkout-subtitle">Lengkapi data di bawah ini untuk menyusun rincian pesanan ke WhatsApp Admin Senja Resto & Café.</p>
+
+          <form id="checkout-form" novalidate>
+            <p id="error-cart" class="form-error-msg" style="display: none;"></p>
+
+            <div class="form-group">
+              <label for="customer-name">Nama Pelanggan <span class="required-mark">*</span></label>
+              <input type="text" id="customer-name" name="customer_name" class="form-control" placeholder="Contoh: Budi Santoso" autocomplete="name" required>
+              <span id="error-name" class="form-error-msg" style="display: none;"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-whatsapp">Nomor WhatsApp <span class="required-mark">*</span></label>
+              <input type="tel" id="customer-whatsapp" name="customer_whatsapp" class="form-control" placeholder="Contoh: 081234567890" autocomplete="tel" required>
+              <span id="error-whatsapp" class="form-error-msg" style="display: none;"></span>
+            </div>
+
+            <div class="form-group">
+              <label>Jenis Pesanan <span class="required-mark">*</span></label>
+              <div class="order-type-options">
+                <label class="order-type-option">
+                  <input type="radio" name="order_type" value="dine_in" checked>
+                  <span class="order-type-card">
+                    <i class="fas fa-utensils"></i>
+                    <strong>Makan di Tempat</strong>
+                    <small>Dine-In di restoran</small>
+                  </span>
+                </label>
+
+                <label class="order-type-option">
+                  <input type="radio" name="order_type" value="takeaway">
+                  <span class="order-type-card">
+                    <i class="fas fa-shopping-bag"></i>
+                    <strong>Ambil Sendiri</strong>
+                    <small>Takeaway / Pick-up</small>
+                  </span>
+                </label>
+
+                <label class="order-type-option">
+                  <input type="radio" name="order_type" value="delivery">
+                  <span class="order-type-card">
+                    <i class="fas fa-motorcycle"></i>
+                    <strong>Delivery</strong>
+                    <small>Diantar ke alamat</small>
+                  </span>
+                </label>
+              </div>
+              <span id="error-orderType" class="form-error-msg" style="display: none;"></span>
+            </div>
+
+            <div class="form-group" id="delivery-address-group" style="display: none;">
+              <label for="delivery-address">Alamat Pengiriman <span class="required-mark">*</span></label>
+              <textarea id="delivery-address" name="delivery_address" class="form-control" rows="3" placeholder="Tuliskan alamat lengkap pengiriman (nama jalan, nomor rumah, patokan, kecamatan)..."></textarea>
+              <span id="error-address" class="form-error-msg" style="display: none;"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-notes">Catatan Tambahan (Opsional)</label>
+              <textarea id="customer-notes" name="customer_notes" class="form-control" rows="3" placeholder="Contoh: Tingkat kematangan steak medium well, sambal dipisah, tidak pakai es..."></textarea>
+            </div>
+
+            <div class="checkout-submit-area">
+              <button type="submit" id="btn-submit-order" class="btn btn-whatsapp btn-block">
+                <i class="fab fa-whatsapp"></i> Kirim Pesanan melalui WhatsApp
+              </button>
+              <p class="checkout-disclaimer-note">
+                <i class="fas fa-lock"></i> Tidak ada pembayaran online pada halaman ini. Setelah tombol ditekan, WhatsApp Admin akan terbuka dengan rincian pesanan siap kirim.
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <aside class="checkout-summary-card">
+          <div class="checkout-summary-head">
+            <h3>Ringkasan Pesanan</h3>
+            <a href="cart.html" class="edit-cart-link"><i class="fas fa-pen"></i> Ubah</a>
+          </div>
+
+          <div id="checkout-summary-items" class="checkout-summary-items">
+            <!-- Rendered dynamically by js/checkout.js -->
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row">
+            <span>Jumlah Item</span>
+            <strong id="checkout-total-items">0 item</strong>
+          </div>
+
+          <div class="summary-row summary-total-row">
+            <span>Total Pesanan</span>
+            <strong id="checkout-total-amount">Rp 0</strong>
+          </div>
+
+          <div class="checkout-back-link">
+            <a href="cart.html" class="btn btn-outline-dark btn-block">
+              <i class="fas fa-arrow-left"></i> Kembali ke Keranjang
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="demo-banner-container text-center">
+        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN & CAFÉ | KHANIA STUDIO</span>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-about">
+          <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
+          <p>Senja Resto & Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
+          <div class="social-links">
+            <a href="index.html" class="social-icon" aria-label="Home"><i class="fas fa-home"></i></a>
+          </div>
+        </div>
+        <div class="footer-widget">
+          <h5>Quick Links</h5>
+          <ul class="footer-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Keranjang</a></li>
+            <li><a href="testimonial.html">Testimonial</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-widget">
+          <h5>Jam Operasional</h5>
+          <p style="font-size: 0.9rem;">Senin - Minggu: 08:00 - 23:00 WIB</p>
+        </div>
+        <div class="footer-widget">
+          <h5>Alamat</h5>
+          <p style="font-size: 0.9rem;">Jl. Wibawa Mukti No.999, Jatiasih, Bekasi</p>
+        </div>
+      </div>
+
+      <div class="disclaimer-section" style="margin-top: 30px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 20px;">
+        <div class="disclaimer-box">
+          <strong>Catatan:</strong> Seluruh informasi pada website ini merupakan informasi fiktif yang dibuat khusus untuk kebutuhan demo website oleh Khania Studio, termasuk nama restoran, alamat, nomor WhatsApp, menu, harga, fasilitas, dan testimoni. Jika terdapat kesamaan nama, alamat, bisnis, atau informasi lainnya dengan pihak tertentu, hal tersebut merupakan kebetulan semata.
+        </div>
+      </div>
+
+      <div class="footer-bottom" style="margin-top: 20px;">
+        <p>&copy; 2026 Senja Resto & Café. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/script.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>
