@@ -1,32 +1,44 @@
 /* ==========================================================================
    Senja Resto & Café - Konfigurasi Online Ordering (Paket A - Khania Studio)
    ==========================================================================
-   Ubah konfigurasi di bawah ini untuk menyesuaikan demo/klien restoran.
+   Ubah parameter di bawah ini sesuai kebutuhan restoran/deployment.
    PENTING: JANGAN pernah menyimpan password SMTP, API key, atau kredensial
-   rahasia apapun di file frontend ini.
+   rahasia apapun di file JavaScript frontend ini.
    ========================================================================== */
 
 window.SENJA_CONFIG = {
+  // Identitas & koordinat resmi restoran (digunakan juga untuk hitung jarak delivery)
   restaurant: {
     name: 'Senja Resto & Café',
-    address: 'Jl. Wibawa Mukti No.999, Jatiasih, Bekasi',
+    address: 'Jl. Wibawa Mukti II No.4, RT.001/RW.5, Jatiasih, Kec. Jatiasih, Kota Bekasi, Jawa Barat 17423',
+    latitude: -6.29189,
+    longitude: 106.95743,
     operatingHours: 'Senin - Minggu: 08:00 - 23:00 WIB'
   },
 
-  // Konfigurasi WhatsApp Click-to-Chat (gunakan format internasional tanpa + atau 0 di depan)
-  whatsapp: {
-    adminNumber: '6285286939234',
-    displayNumber: '0852-8693-9234'
-  },
-
-  // Konfigurasi Integrasi Tembusan Email Admin (Backend-driven)
-  // - Vercel Serverless Function: '/api/send-order-email'
-  // - Hosting PHP terpisah:       'backend-php/send-order-email.php'
+  // Konfigurasi pengiriman pesanan melalui Email (Backend PHP Rumahweb)
+  // Kredensial SMTP disimpan terpisah di backend-php/config.local.php
   email: {
     enabled: true,
-    endpoint: '/api/send-order-email',
-    adminEmail: 'admin@khania-studio.com',
-    timeoutMs: 8000
+    endpoint: 'backend-php/send-order-email.php',
+    adminEmail: 'admin@senja-resto.my.id',
+    ccEmail: 'admin@khania-studio.com',
+    timeoutMs: 15000
+  },
+
+  // Aturan ongkos kirim Delivery berdasarkan jarak aktual restoran ke tujuan
+  delivery: {
+    deliveryRadiusKm: 3,
+    deliveryFeeWithinRadius: 30000,
+    pendingFeeLabel: 'Menunggu Konfirmasi Ongkos Kirim',
+    pendingFeeNote: 'Jarak pengantaran melebihi 3 km dari restoran. Ongkos kirim akan dikonfirmasi oleh Admin setelah data pesanan diterima.',
+    unverifiedLocationNote: 'Titik lokasi pengantaran belum terverifikasi di peta. Ongkos kirim akan dikonfirmasi oleh Admin setelah alamat diverifikasi.'
+  },
+
+  // Informasi kontak untuk halaman Contact & Reservasi Meja (bukan untuk pengiriman pesanan online)
+  contact: {
+    whatsappDisplay: '0852-8693-9234',
+    reservationWhatsapp: '6285286939234'
   },
 
   // Konfigurasi Keranjang & Format Mata Uang

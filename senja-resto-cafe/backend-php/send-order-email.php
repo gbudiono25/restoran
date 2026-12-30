@@ -1,15 +1,16 @@
 <?php
 /**
  * ============================================================================
- * Senja Resto & Café - Handler PHP Terpisah untuk Tembusan Email Admin
+ * Senja Resto & Café - Endpoint Pemesanan: Simpan Database + Kirim Email Admin
  * ============================================================================
- * PENTING:
- * - File PHP ini TIDAK berjalan di Vercel static/Node deployment standar.
- * - Gunakan file ini apabila website di-hosting pada server yang mendukung PHP
- *   (misal: cPanel, Shared Hosting, VPS Apache/Nginx + PHP-FPM).
- * - Setelah dipasang di hosting PHP, ubah `SENJA_CONFIG.email.endpoint` pada
- *   `js/config.js` menjadi: 'backend-php/send-order-email.php'
- * - Jangan simpan password SMTP langsung di source code frontend.
+ * Alur Transaksi:
+ * 1. Validasi data pelanggan, keranjang, harga produk, & jarak delivery di server.
+ * 2. Cek idempotency key / orderRef agar retry TIDAK pernah membuat pesanan ganda.
+ * 3. Simpan pesanan & item ke database (SQLite default / MySQL via PDO).
+ * 4. Kirim email notifikasi ke Admin (To: admin@senja-resto.my.id, CC: admin@khania-studio.com)
+ *    lengkap dengan tombol "BUKA DETAIL PESANAN DI ADMIN".
+ * 5. Jika email gagal, pesanan TETAP tersimpan di database, error dicatat ke log
+ *    (tanpa kredensial), dan respons secara jujur melaporkan kegagalan email.
  * ============================================================================
  */
 
@@ -33,47 +34,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// Muat konfigurasi dari Environment Variable atau file config.local.php (jangan di-commit)
-$config = [
-    'email_active' => filter_var(getenv('SENJA_EMAIL_ACTIVE') ?: 'false', FILTER_VALIDATE_BOOLEAN),
-    'admin_email'  => getenv('SENJA_ADMIN_EMAIL') ?: 'admin@khania-studio.com',
-    'mail_from'    => getenv('SENJA_MAIL_FROM') ?: ''
-];
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/mailer-service.php';
 
-$localConfigFile = __DIR__ . '/config.local.php';
-if (is_file($localConfigFile)) {
-    $loaded = require $localConfigFile;
-    if (is_array($loaded)) {
-        $config = array_merge($config, $loaded);
-    }
-}
-
-$catalog = [
-    'sirloin-steak-aus-200g'   => ['name' => 'Sirloin Steak (AUS) 200G', 'price' => 125000],
-    'tenderloin-aus-tournedos' => ['name' => 'Tenderloin (AUS) / Tournedos', 'price' => 115000],
-    'lasagna-panggang'         => ['name' => 'Lasagna Panggang', 'price' => 28000],
-    'beef-teriyaki-set'        => ['name' => 'Beef Teriyaki Set', 'price' => 65000],
-    'oxtail-fried-rice'        => ['name' => 'Oxtail Fried Rice', 'price' => 65000],
-    'rib-fried-rice'           => ['name' => 'Rib Fried Rice', 'price' => 65000],
-    'mille-crepes-vanilla'     => ['name' => 'Mille Crepes Vanilla', 'price' => 25000],
-    'pizza-senja'              => ['name' => 'Pizza Senja', 'price' => 47000],
-    'kopi-susu-senja'          => ['name' => 'Kopi Susu Senja', 'price' => 26000]
-];
-
-$orderTypeLabels = [
-    'dine_in'  => 'Makan di Tempat (Dine-In)',
-    'takeaway' => 'Ambil Sendiri (Takeaway)',
-    'delivery' => 'Delivery (Antar ke Alamat)'
-];
-
-function formatRupiah(int $amount): string {
-    return 'Rp ' . number_format($amount, 0, ',', '.');
-}
-
-function cleanSingleLine($val, int $maxLen = 200): string {
-    $str = preg_replace('/[\r\n]+/', ' ', (string)$val);
-    return mb_substr(trim((string)$str), 0, $maxLen);
-}
+$config = senja_get_config();
+$catalog = senja_get_catalog();
+$orderTypeLabels = senja_order_type_labels();
 
 $rawBody = file_get_contents('php://input');
 $data = json_decode($rawBody ?: '', true);
@@ -82,30 +49,37 @@ if (!is_array($data)) {
     http_response_code(400);
     echo json_encode([
         'success' => false,
-        'message' => 'Format JSON pesanan tidak valid.'
+        'message' => 'Format data pesanan tidak valid.'
     ]);
     exit;
 }
 
 $customer = is_array($data['customer'] ?? null) ? $data['customer'] : [];
-$name = cleanSingleLine($customer['name'] ?? '', 120);
-$whatsapp = cleanSingleLine($customer['whatsapp'] ?? '', 30);
+$name = senja_clean_single_line($customer['name'] ?? '', 120);
+$whatsapp = senja_clean_single_line($customer['whatsapp'] ?? '', 30);
+$customerEmail = senja_clean_single_line($customer['email'] ?? '', 160);
 $phoneDigits = preg_replace('/[^0-9]/', '', $whatsapp);
 $orderType = (string)($customer['orderType'] ?? '');
 $address = mb_substr(trim((string)($customer['address'] ?? '')), 0, 500);
 $notes = mb_substr(trim((string)($customer['notes'] ?? '')), 0, 500);
-$orderRef = cleanSingleLine($data['orderRef'] ?? 'SNJ-ORDER', 40);
-$timestamp = cleanSingleLine($data['timestamp'] ?? date('Y-m-d H:i:s'), 60);
+$orderRef = senja_clean_single_line($data['orderRef'] ?? ('SNJ-' . date('Ymd-His')), 40);
+$idempotencyKey = senja_clean_single_line($data['idempotencyKey'] ?? '', 80);
 
 if (mb_strlen($name) < 2) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Nama pelanggan wajib diisi.']);
+    echo json_encode(['success' => false, 'message' => 'Nama pelanggan wajib diisi minimal 2 karakter.']);
     exit;
 }
 
 if (strlen((string)$phoneDigits) < 9 || strlen((string)$phoneDigits) > 15) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Nomor WhatsApp pelanggan tidak valid.']);
+    echo json_encode(['success' => false, 'message' => 'Nomor WhatsApp pelanggan tidak valid (9–15 digit angka).']);
+    exit;
+}
+
+if ($customerEmail !== '' && !filter_var($customerEmail, FILTER_VALIDATE_EMAIL)) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Format alamat email pelanggan tidak valid.']);
     exit;
 }
 
@@ -117,7 +91,7 @@ if (!isset($orderTypeLabels[$orderType])) {
 
 if ($orderType === 'delivery' && mb_strlen($address) < 5) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Alamat pengiriman wajib diisi untuk Delivery.']);
+    echo json_encode(['success' => false, 'message' => 'Alamat pengiriman wajib diisi lengkap untuk Delivery.']);
     exit;
 }
 
@@ -129,13 +103,13 @@ if (!is_array($itemsInput) || count($itemsInput) === 0) {
 }
 
 $verifiedItems = [];
-$totalAmount = 0;
+$itemsSubtotal = 0;
 
 foreach ($itemsInput as $rawItem) {
     $id = is_array($rawItem) && isset($rawItem['id']) ? (string)$rawItem['id'] : '';
     if (!isset($catalog[$id])) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Produk tidak dikenali.']);
+        echo json_encode(['success' => false, 'message' => 'Terdapat produk yang tidak dikenali dalam pesanan.']);
         exit;
     }
 
@@ -148,9 +122,10 @@ foreach ($itemsInput as $rawItem) {
 
     $unitPrice = (int)$catalog[$id]['price'];
     $subtotal = $unitPrice * $qty;
-    $totalAmount += $subtotal;
+    $itemsSubtotal += $subtotal;
 
     $verifiedItems[] = [
+        'id'        => $id,
         'name'      => $catalog[$id]['name'],
         'qty'       => $qty,
         'unitPrice' => $unitPrice,
@@ -158,71 +133,167 @@ foreach ($itemsInput as $rawItem) {
     ];
 }
 
-// Jangan pernah mengklaim email terkirim jika konfigurasi PHP mail belum diaktifkan
-if (empty($config['email_active']) || empty($config['mail_from']) || !filter_var($config['admin_email'], FILTER_VALIDATE_EMAIL)) {
-    http_response_code(503);
+// Verifikasi Jarak & Aturan Ongkos Kirim di Sisi Server
+$deliveryRadiusKm = (float)$config['delivery_radius_km'];
+$deliveryFeeWithin = (int)$config['delivery_fee_within_radius'];
+$shippingStatus = 'not_applicable';
+$shippingFee = 0;
+$shippingLabel = 'Rp 0';
+$shippingNote = '';
+$verifiedDistanceKm = null;
+$destLat = null;
+$destLng = null;
+
+if ($orderType === 'delivery') {
+    $deliveryInput = is_array($data['delivery'] ?? null) ? $data['delivery'] : [];
+    $rawLat = $deliveryInput['latitude'] ?? null;
+    $rawLng = $deliveryInput['longitude'] ?? null;
+
+    if (is_numeric($rawLat) && is_numeric($rawLng)) {
+        $latFloat = (float)$rawLat;
+        $lngFloat = (float)$rawLng;
+
+        if ($latFloat >= -90.0 && $latFloat <= 90.0 && $lngFloat >= -180.0 && $lngFloat <= 180.0) {
+            $destLat = $latFloat;
+            $destLng = $lngFloat;
+            $haversineKm = senja_haversine_km(
+                (float)$config['restaurant_lat'],
+                (float)$config['restaurant_lng'],
+                $destLat,
+                $destLng
+            );
+
+            $clientDist = $deliveryInput['distanceKm'] ?? null;
+            if (is_numeric($clientDist) && (float)$clientDist >= ($haversineKm * 0.90) && (float)$clientDist <= ($haversineKm * 2.50 + 0.50)) {
+                $verifiedDistanceKm = round((float)$clientDist, 2);
+            } else {
+                $verifiedDistanceKm = $haversineKm;
+            }
+        }
+    }
+
+    if ($verifiedDistanceKm !== null && $verifiedDistanceKm <= $deliveryRadiusKm) {
+        $shippingStatus = 'fixed';
+        $shippingFee = $deliveryFeeWithin;
+        $shippingLabel = senja_format_rupiah($deliveryFeeWithin);
+        $shippingNote = 'Jarak pengantaran ' . senja_format_km($verifiedDistanceKm) . ' (<= ' . $deliveryRadiusKm . ' km dari restoran).';
+    } else {
+        $shippingStatus = 'pending_confirmation';
+        $shippingFee = null;
+        $shippingLabel = 'Menunggu Konfirmasi Ongkos Kirim';
+        $shippingNote = $verifiedDistanceKm !== null
+            ? 'Jarak pengantaran ' . senja_format_km($verifiedDistanceKm) . ' (> ' . $deliveryRadiusKm . ' km dari restoran). Ongkos kirim akan dikonfirmasi Admin.'
+            : 'Titik lokasi pengantaran belum terverifikasi di peta. Ongkos kirim akan dikonfirmasi Admin setelah alamat diverifikasi.';
+    }
+}
+
+$grandTotal = ($shippingFee !== null) ? ($itemsSubtotal + $shippingFee) : $itemsSubtotal;
+$initialOrderStatus = ($shippingStatus === 'pending_confirmation') ? 'menunggu_konfirmasi_ongkir' : 'menunggu_konfirmasi';
+
+// Simpan ke database terlebih dahulu (dengan pencegahan duplikasi idempotency)
+try {
+    $pdo = senja_db_connect($config);
+
+    $savedOrder = null;
+    if ($idempotencyKey !== '') {
+        $savedOrder = senja_order_find_by_idempotency($pdo, $idempotencyKey);
+    }
+    if (!$savedOrder) {
+        $savedOrder = senja_order_find_by_ref($pdo, $orderRef);
+    }
+
+    $duplicatePrevented = false;
+    if ($savedOrder) {
+        $duplicatePrevented = true;
+    } else {
+        $savedOrder = senja_order_create($pdo, [
+            'order_ref'         => $orderRef,
+            'idempotency_key'   => $idempotencyKey,
+            'customer_name'     => $name,
+            'customer_whatsapp' => $whatsapp,
+            'customer_email'    => $customerEmail,
+            'order_type'        => $orderType,
+            'delivery_address'  => $orderType === 'delivery' ? $address : '',
+            'delivery_lat'      => $destLat,
+            'delivery_lng'      => $destLng,
+            'distance_km'       => $verifiedDistanceKm,
+            'notes'             => $notes,
+            'items_subtotal'    => $itemsSubtotal,
+            'shipping_status'   => $shippingStatus,
+            'shipping_fee'      => $shippingFee,
+            'grand_total'       => $grandTotal,
+            'order_status'      => $initialOrderStatus
+        ], $verifiedItems);
+    }
+} catch (Throwable $dbErr) {
+    senja_log_email_event($orderRef, 'system', 'db_error', 'Database error: ' . $dbErr->getMessage(), $config);
+    http_response_code(500);
     echo json_encode([
         'success'    => false,
-        'configured' => false,
-        'message'    => 'Handler email PHP belum diaktifkan. Salin config.example.php menjadi config.local.php dan aktifkan konfigurasi email.'
+        'orderSaved' => false,
+        'message'    => 'Sistem gagal menyimpan data pesanan sementara waktu. Silakan coba beberapa saat lagi.'
     ]);
     exit;
 }
 
-$itemLines = [];
-foreach ($verifiedItems as $idx => $item) {
-    $num = $idx + 1;
-    $itemLines[] = "{$num}. {$item['name']} ({$item['qty']} x " . formatRupiah($item['unitPrice']) . ") = " . formatRupiah($item['subtotal']);
-}
+// Bangun data ringkasan pesanan dari record database tersimpan
+$savedShippingStatus = (string)$savedOrder['shipping_status'];
+$savedShippingFee = $savedOrder['shipping_fee'] !== null ? (int)$savedOrder['shipping_fee'] : null;
+$savedShippingLabel = ($savedShippingStatus === 'pending_confirmation')
+    ? 'Menunggu Konfirmasi Ongkos Kirim'
+    : ($savedShippingFee !== null ? senja_format_rupiah($savedShippingFee) : 'Rp 0');
 
-$bodyLines = [
-    'PESANAN ONLINE BARU - SENJA RESTO & CAFE',
-    'No. Referensi: ' . $orderRef,
-    'Waktu: ' . $timestamp,
-    '--------------------------------',
-    'Nama Pelanggan: ' . $name,
-    'Nomor WhatsApp: ' . $whatsapp,
-    'Jenis Pesanan: ' . $orderTypeLabels[$orderType]
+$orderSummaryPayload = [
+    'orderRef'       => (string)$savedOrder['order_ref'],
+    'timestamp'      => date('d M Y, H:i', strtotime((string)$savedOrder['created_at'])) . ' WIB',
+    'itemsSubtotal'  => (int)$savedOrder['items_subtotal'],
+    'shippingStatus' => $savedShippingStatus,
+    'shippingFee'    => $savedShippingFee,
+    'shippingLabel'  => $savedShippingLabel,
+    'shippingNote'   => $shippingNote,
+    'distanceKm'     => $savedOrder['distance_km'] !== null ? (float)$savedOrder['distance_km'] : null,
+    'grandTotal'     => (int)$savedOrder['grand_total'],
+    'orderStatus'    => (string)$savedOrder['order_status']
 ];
 
-if ($orderType === 'delivery') {
-    $bodyLines[] = 'Alamat Pengiriman: ' . $address;
+// Jika pesanan idempoten sebelumnya sudah sukses kirim email, jangan kirim ulang
+if ($duplicatePrevented && ($savedOrder['admin_email_status'] ?? '') === 'sent') {
+    http_response_code(200);
+    echo json_encode([
+        'success'            => true,
+        'orderSaved'         => true,
+        'emailSent'          => true,
+        'duplicatePrevented' => true,
+        'message'            => 'Pesanan Anda sudah tercatat dan berhasil dikirim melalui email ke Admin.',
+        'order'              => $orderSummaryPayload
+    ]);
+    exit;
 }
 
-$bodyLines[] = 'Catatan: ' . ($notes !== '' ? $notes : '-');
-$bodyLines[] = '--------------------------------';
-$bodyLines[] = 'DAFTAR PRODUK:';
-$bodyLines[] = implode("\n", $itemLines);
-$bodyLines[] = '--------------------------------';
-$bodyLines[] = 'TOTAL PESANAN: ' . formatRupiah($totalAmount);
+// Kirim notifikasi email ke Admin & catat hasilnya di database + log
+$emailResult = senja_send_and_log_admin_email($pdo, $config, $savedOrder);
 
-$subject = '[Pesanan Baru ' . $orderRef . '] ' . $name . ' - ' . formatRupiah($totalAmount);
-$mailBody = implode("\n", $bodyLines);
-
-// Cegah header injection
-$safeFrom = cleanSingleLine($config['mail_from'], 150);
-$headers = implode("\r\n", [
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'From: ' . $safeFrom,
-    'Reply-To: ' . $safeFrom
-]);
-
-$sent = @mail($config['admin_email'], $subject, $mailBody, $headers);
-
-if ($sent) {
+if (!empty($emailResult['success'])) {
     http_response_code(200);
     echo json_encode([
         'success'    => true,
-        'configured' => true,
-        'message'    => 'Tembusan pesanan berhasil dikirim ke email Admin.'
+        'orderSaved' => true,
+        'emailSent'  => true,
+        'message'    => 'Pesanan berhasil disimpan dan dikirim melalui email ke Admin Senja Resto & Café.',
+        'order'      => $orderSummaryPayload
     ]);
     exit;
 }
 
-http_response_code(502);
+// Pesanan TETAP tersimpan di database, tetapi respons secara jujur melaporkan kegagalan email
+$httpStatus = empty($emailResult['configured']) ? 503 : 502;
+http_response_code($httpStatus);
 echo json_encode([
     'success'    => false,
-    'configured' => true,
-    'message'    => 'Server PHP gagal mengirim email. Disarankan menggunakan SMTP/PHPMailer pada hosting Anda.'
+    'configured' => !empty($emailResult['configured']),
+    'orderSaved' => true,
+    'emailSent'  => false,
+    'orderRef'   => (string)$savedOrder['order_ref'],
+    'message'    => 'Pesanan Anda telah tercatat di sistem dengan nomor referensi ' . $savedOrder['order_ref'] . ', namun pengiriman notifikasi email ke Admin gagal diproses. Anda dapat menekan Kirim Pesanan lagi untuk mencoba ulang (tidak akan membuat pesanan ganda) atau hubungi Admin dengan menyebutkan nomor referensi tersebut.',
+    'order'      => $orderSummaryPayload
 ]);

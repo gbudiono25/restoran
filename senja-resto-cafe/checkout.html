@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout Pesanan - Senja Resto & Café</title>
-  <meta name="description" content="Lengkapi data pemesanan Anda dan kirim ringkasan pesanan Senja Resto & Café langsung melalui WhatsApp Admin.">
+  <meta name="description" content="Lengkapi data pemesanan Anda dan kirim rincian pesanan Senja Resto & Café langsung melalui email ke Admin.">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,9 @@
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet Map CSS (untuk penentuan titik & jarak Delivery) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="css/styles.css">
@@ -69,34 +72,35 @@
         <a href="menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Pilih Menu Sekarang</a>
       </div>
 
-      <!-- Order Confirmation Panel (shown after submitting) -->
+      <!-- Order Success Confirmation Panel (HANYA tampil jika pengiriman email server BERHASIL) -->
       <div id="order-confirmation-panel" class="order-confirmation-panel" style="display: none;">
         <div class="confirm-header">
-          <div class="confirm-icon"><i class="fab fa-whatsapp"></i></div>
+          <div class="confirm-icon confirm-icon-email"><i class="fas fa-envelope-circle-check"></i></div>
           <div>
-            <h2>Ringkasan Pesanan Siap Dikirim</h2>
-            <p>Nomor Referensi: <strong id="confirm-order-ref">-</strong></p>
+            <h2>Pesanan Berhasil Dikirim melalui Email</h2>
+            <p>Nomor Referensi: <strong id="confirm-order-ref">-</strong> &bull; <span id="confirm-order-time">-</span></p>
           </div>
         </div>
 
-        <p class="confirm-instruction">
-          Tab WhatsApp Admin telah disiapkan dengan format pesanan Anda. <strong>Silakan tekan tombol Kirim di aplikasi WhatsApp</strong> untuk menyelesaikan pemesanan. Jika tab WhatsApp tidak terbuka otomatis, gunakan tombol di bawah ini.
-        </p>
+        <div class="email-status-badge success">
+          <i class="fas fa-check-circle"></i>
+          <span>Rincian pesanan Anda telah berhasil dikirim melalui email ke Admin Senja Resto &amp; Café. Tim kami akan segera memproses dan menghubungi nomor WhatsApp Anda untuk konfirmasi.</span>
+        </div>
 
-        <div id="confirm-email-status" class="email-status-badge pending"></div>
+        <div id="confirm-shipping-notice" class="shipping-notice-box" style="display: none;"></div>
 
         <div class="confirm-preview-box">
-          <h4>Pratinjau Pesan WhatsApp</h4>
+          <h4>Ringkasan Pesanan Terkirim</h4>
           <pre id="confirm-message-preview"></pre>
         </div>
 
         <div class="confirm-actions">
-          <a id="confirm-wa-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-            <i class="fab fa-whatsapp"></i> Buka WhatsApp Admin Sekarang
+          <a href="menu.html" class="btn btn-primary">
+            <i class="fas fa-utensils"></i> Kembali ke Menu &amp; Pesan Lagi
           </a>
-          <button type="button" id="btn-clear-after-order" class="btn btn-outline-dark">
-            <i class="fas fa-check"></i> Selesai &amp; Kosongkan Keranjang
-          </button>
+          <a href="index.html" class="btn btn-outline-dark">
+            <i class="fas fa-home"></i> Kembali ke Beranda
+          </a>
         </div>
       </div>
 
@@ -105,9 +109,10 @@
         <!-- Left: Customer Form -->
         <div class="checkout-form-card">
           <h2>Data Pelanggan</h2>
-          <p class="checkout-subtitle">Lengkapi data di bawah ini untuk menyusun rincian pesanan ke WhatsApp Admin Senja Resto & Café.</p>
+          <p class="checkout-subtitle">Lengkapi data di bawah ini. Rincian pesanan akan dikirim langsung ke email Admin Senja Resto &amp; Café untuk segera diproses.</p>
 
           <form id="checkout-form" novalidate>
+            <div id="checkout-submit-error" class="checkout-error-alert" role="alert" style="display: none;"></div>
             <p id="error-cart" class="form-error-msg" style="display: none;"></p>
 
             <div class="form-group">
@@ -117,9 +122,17 @@
             </div>
 
             <div class="form-group">
-              <label for="customer-whatsapp">Nomor WhatsApp <span class="required-mark">*</span></label>
+              <label for="customer-whatsapp">Nomor WhatsApp Pelanggan <span class="required-mark">*</span></label>
               <input type="tel" id="customer-whatsapp" name="customer_whatsapp" class="form-control" placeholder="Contoh: 081234567890" autocomplete="tel" required>
+              <small class="form-help-text">Digunakan Admin untuk menghubungi Anda terkait konfirmasi pesanan atau ongkos kirim.</small>
               <span id="error-whatsapp" class="form-error-msg" style="display: none;"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="customer-email">Email Pembeli (Opsional)</label>
+              <input type="email" id="customer-email" name="customer_email" class="form-control" placeholder="Contoh: budi@email.com" autocomplete="email">
+              <small class="form-help-text">Isi alamat email Anda untuk menerima pemberitahuan konfirmasi ongkos kirim &amp; total pembayaran dari Admin.</small>
+              <span id="error-email" class="form-error-msg" style="display: none;"></span>
             </div>
 
             <div class="form-group">
@@ -155,10 +168,50 @@
               <span id="error-orderType" class="form-error-msg" style="display: none;"></span>
             </div>
 
-            <div class="form-group" id="delivery-address-group" style="display: none;">
-              <label for="delivery-address">Alamat Pengiriman <span class="required-mark">*</span></label>
-              <textarea id="delivery-address" name="delivery_address" class="form-control" rows="3" placeholder="Tuliskan alamat lengkap pengiriman (nama jalan, nomor rumah, patokan, kecamatan)..."></textarea>
+            <!-- Delivery Address & Accurate Distance Map Section -->
+            <div class="form-group delivery-section-box" id="delivery-address-group" style="display: none;">
+              <label for="delivery-address">Alamat Pengiriman Lengkap <span class="required-mark">*</span></label>
+              <textarea id="delivery-address" name="delivery_address" class="form-control" rows="3" placeholder="Tuliskan alamat lengkap pengiriman (nama jalan, nomor rumah, RT/RW, patokan, kelurahan/kecamatan)..."></textarea>
               <span id="error-address" class="form-error-msg" style="display: none;"></span>
+
+              <!-- Map & Distance Controls -->
+              <div class="delivery-map-widget">
+                <div class="delivery-map-header">
+                  <div>
+                    <strong><i class="fas fa-map-marked-alt"></i> Tentukan Titik Pengantaran untuk Hitung Ongkos Kirim</strong>
+                    <p class="delivery-map-hint">Aturan ongkir dari restoran (Jl. Wibawa Mukti II No.4, Jatiasih): jarak &le; 3 km = <strong>Rp 30.000</strong>; jarak &gt; 3 km = <strong>Ditentukan Admin</strong>.</p>
+                  </div>
+                </div>
+
+                <div class="delivery-map-actions">
+                  <button type="button" id="btn-geocode-address" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-search-location"></i> Cari Alamat di Peta
+                  </button>
+                  <button type="button" id="btn-use-gps" class="btn btn-outline-dark btn-sm">
+                    <i class="fas fa-crosshairs"></i> Gunakan Lokasi Saya (GPS)
+                  </button>
+                </div>
+
+                <div id="geocode-feedback" class="geocode-feedback" style="display: none;"></div>
+                <ul id="geocode-results" class="geocode-results" style="display: none;"></ul>
+
+                <div id="delivery-map" class="delivery-map-canvas" aria-label="Peta penentuan titik lokasi pengantaran"></div>
+                <small class="form-help-text">Tips: Klik langsung pada peta atau geser pin biru ke titik lokasi pengiriman Anda agar perhitungan jarak akurat.</small>
+
+                <div id="delivery-distance-status" class="delivery-distance-status pending">
+                  <div class="distance-status-row">
+                    <span>Jarak Restoran ke Tujuan:</span>
+                    <strong id="delivery-distance-value">Belum ditentukan</strong>
+                  </div>
+                  <div class="distance-status-row">
+                    <span>Status Ongkos Kirim:</span>
+                    <strong id="delivery-fee-status-badge">Menunggu Konfirmasi Ongkos Kirim</strong>
+                  </div>
+                  <p id="delivery-distance-note" class="distance-status-note">
+                    Cari alamat di peta, gunakan GPS, atau klik titik lokasi pada peta untuk menghitung jarak secara akurat.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div class="form-group">
@@ -167,11 +220,11 @@
             </div>
 
             <div class="checkout-submit-area">
-              <button type="submit" id="btn-submit-order" class="btn btn-whatsapp btn-block">
-                <i class="fab fa-whatsapp"></i> Kirim Pesanan melalui WhatsApp
+              <button type="submit" id="btn-submit-order" class="btn btn-primary btn-block">
+                <i class="fas fa-paper-plane"></i> Kirim Pesanan
               </button>
               <p class="checkout-disclaimer-note">
-                <i class="fas fa-lock"></i> Tidak ada pembayaran online pada halaman ini. Setelah tombol ditekan, WhatsApp Admin akan terbuka dengan rincian pesanan siap kirim.
+                <i class="fas fa-envelope"></i> Rincian pesanan akan dikirim langsung ke email Admin Senja Resto &amp; Café. Tidak ada pembayaran online pada halaman ini.
               </p>
             </div>
           </form>
@@ -195,8 +248,22 @@
             <strong id="checkout-total-items">0 item</strong>
           </div>
 
+          <div class="summary-row">
+            <span>Total Harga Produk</span>
+            <strong id="checkout-subtotal-amount">Rp 0</strong>
+          </div>
+
+          <div class="summary-row" id="checkout-shipping-row">
+            <span id="checkout-shipping-label">Ongkos Kirim</span>
+            <strong id="checkout-shipping-amount">Rp 0</strong>
+          </div>
+
+          <div id="checkout-shipping-note" class="summary-shipping-note" style="display: none;"></div>
+
+          <div class="summary-divider"></div>
+
           <div class="summary-row summary-total-row">
-            <span>Total Pesanan</span>
+            <span id="checkout-total-label">Total Pesanan</span>
             <strong id="checkout-total-amount">Rp 0</strong>
           </div>
 
@@ -214,13 +281,13 @@
   <footer class="site-footer">
     <div class="container">
       <div class="demo-banner-container text-center">
-        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN & CAFÉ | KHANIA STUDIO</span>
+        <span class="btn-demo-badge">✨ WEBSITE DEMO RESTORAN &amp; CAFÉ | KHANIA STUDIO</span>
       </div>
 
       <div class="footer-grid">
         <div class="footer-about">
           <img src="assets/images/senja-resto-logo.jpg" alt="Senja Resto & Café Logo">
-          <p>Senja Resto & Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
+          <p>Senja Resto &amp; Café - Ruang kuliner keluarga dan venue acara bernuansa hangat di Bekasi.</p>
           <div class="social-links">
             <a href="index.html" class="social-icon" aria-label="Home"><i class="fas fa-home"></i></a>
           </div>
@@ -242,7 +309,7 @@
         </div>
         <div class="footer-widget">
           <h5>Alamat</h5>
-          <p style="font-size: 0.9rem;">Jl. Wibawa Mukti No.999, Jatiasih, Bekasi</p>
+          <p style="font-size: 0.9rem;">Jl. Wibawa Mukti II No.4, RT.001/RW.5, Jatiasih, Kec. Jatiasih, Kota Bekasi, Jawa Barat 17423</p>
         </div>
       </div>
 
@@ -253,14 +320,16 @@
       </div>
 
       <div class="footer-bottom" style="margin-top: 20px;">
-        <p>&copy; 2026 Senja Resto & Café. All Rights Reserved.</p>
+        <p>&copy; 2026 Senja Resto &amp; Café. All Rights Reserved.</p>
       </div>
     </div>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="js/config.js"></script>
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/delivery.js"></script>
   <script src="js/script.js"></script>
   <script src="js/checkout.js"></script>
 </body>

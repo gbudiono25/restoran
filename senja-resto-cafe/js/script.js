@@ -114,11 +114,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 4. Sinkronisasi tampilan nomor WhatsApp Admin di halaman Contact
   var contactWaDisplay = document.getElementById('contact-wa-display');
-  if (contactWaDisplay && window.SENJA_CONFIG && window.SENJA_CONFIG.whatsapp) {
-    contactWaDisplay.textContent = window.SENJA_CONFIG.whatsapp.displayNumber || window.SENJA_CONFIG.whatsapp.adminNumber;
+  if (contactWaDisplay && window.SENJA_CONFIG && window.SENJA_CONFIG.contact) {
+    contactWaDisplay.textContent = window.SENJA_CONFIG.contact.whatsappDisplay || window.SENJA_CONFIG.contact.reservationWhatsapp;
   }
 
-  // 5. WhatsApp Reservation Form Handler (Contact Page)
+  // 5. WhatsApp Reservation Form Handler (Contact Page - Reservasi Meja)
   var reservationForm = document.getElementById('reservation-form');
   if (reservationForm) {
     reservationForm.addEventListener('submit', function (e) {
@@ -131,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var guests = (document.getElementById('res-guests') || {}).value || '2';
       var notes = (document.getElementById('res-notes') || {}).value || '';
 
-      var adminNumber = (window.SENJA_CONFIG && window.SENJA_CONFIG.whatsapp && window.SENJA_CONFIG.whatsapp.adminNumber) || '';
+      var adminNumber = (window.SENJA_CONFIG && window.SENJA_CONFIG.contact && window.SENJA_CONFIG.contact.reservationWhatsapp) || '';
       if (!adminNumber) return;
 
       var lines = [

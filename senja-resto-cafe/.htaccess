@@ -1,0 +1,32 @@
+# ==========================================================================
+# Senja Resto & Cafe - Pengamanan Root Hosting Rumahweb (Apache / LiteSpeed)
+# Lokasi di cPanel: /public_html/senja-resto.my.id/.htaccess
+# ==========================================================================
+
+# 1. Matikan directory listing agar isi folder tidak bisa diintip publik
+Options -Indexes
+
+# 2. Paksa redirect HTTP -> HTTPS
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# 3. Blokir akses publik ke file tersembunyi, backup, skrip lokal & dokumentasi
+<FilesMatch "(^\.|\.(env|zip|ps1|md|log|bak|sql)$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# 4. Security Headers dasar
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

@@ -1605,6 +1605,7 @@ body.dark-theme .menu-empty-search p {
 .summary-total-row strong {
   font-size: 1.35rem;
   color: var(--primary-dark);
+  white-space: nowrap;
 }
 
 .summary-note {
@@ -2033,5 +2034,278 @@ body.dark-theme .menu-empty-search p {
 
   .floating-cart-bar .btn {
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Delivery Map Picker, Distance Status & Email Checkout Alerts
+   ========================================================================== */
+.form-help-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--gray-600);
+  line-height: 1.45;
+}
+
+.checkout-error-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.checkout-error-alert i {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.delivery-section-box {
+  background-color: var(--subtle-bg);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.delivery-map-widget {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--gray-200);
+}
+
+.delivery-map-header > div > strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--primary-dark);
+  margin-bottom: 4px;
+}
+
+.delivery-map-hint strong {
+  display: inline;
+  color: var(--primary-dark);
+}
+
+.delivery-map-hint {
+  font-size: 0.82rem;
+  color: var(--gray-600);
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.delivery-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.btn-sm {
+  padding: 9px 14px;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.geocode-feedback {
+  font-size: 0.82rem;
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.geocode-feedback.is-info {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.geocode-feedback.is-error {
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.geocode-results {
+  margin-bottom: 12px;
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.geocode-results li + li {
+  border-top: 1px solid var(--gray-100);
+}
+
+.geocode-result-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  color: var(--dark-slate);
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.geocode-result-btn:hover {
+  background-color: var(--light-bg);
+  color: var(--primary-dark);
+}
+
+.geocode-result-btn i {
+  color: var(--primary-green);
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.delivery-map-canvas {
+  width: 100%;
+  height: 260px;
+  border-radius: 10px;
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+  background-color: var(--gray-100);
+  z-index: 1;
+}
+
+.map-fallback-notice {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  color: var(--gray-600);
+  font-size: 0.86rem;
+  gap: 8px;
+}
+
+.senja-map-resto-pin .resto-pin-inner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-dark);
+  color: var(--white);
+  border: 3px solid var(--white);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+.delivery-distance-status {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--gray-200);
+  background: var(--white);
+}
+
+.delivery-distance-status.fixed {
+  border-color: rgba(55, 146, 55, 0.4);
+  background-color: #f0fdf4;
+}
+
+.delivery-distance-status.pending {
+  border-color: rgba(245, 158, 11, 0.45);
+  background-color: #fffbeb;
+}
+
+.distance-status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.delivery-distance-status.fixed .distance-status-row strong {
+  color: #166534;
+}
+
+.delivery-distance-status.pending .distance-status-row strong {
+  color: #92400e;
+}
+
+.distance-status-note {
+  font-size: 0.82rem;
+  color: var(--gray-600);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.shipping-pending-text {
+  color: #b45309 !important;
+  font-size: 0.86rem;
+  text-align: right;
+}
+
+.summary-shipping-note {
+  font-size: 0.81rem;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.summary-shipping-note.is-fixed {
+  background-color: #f0fdf4;
+  color: #166534;
+  border: 1px solid rgba(55, 146, 55, 0.25);
+}
+
+.summary-shipping-note.is-pending {
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.confirm-icon-email {
+  background-color: var(--primary-green);
+}
+
+.shipping-notice-box {
+  background-color: #fffbeb;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #92400e;
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+@media (max-width: 576px) {
+  .delivery-map-actions .btn-sm {
+    width: 100%;
+  }
+
+  .delivery-map-canvas {
+    height: 220px;
+  }
+
+  .delivery-section-box {
+    padding: 14px;
   }
 }

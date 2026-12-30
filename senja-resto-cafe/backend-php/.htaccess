@@ -1,0 +1,18 @@
+# ==========================================================================
+# Senja Resto & Cafe - Proteksi Folder backend-php/ (Apache / LiteSpeed)
+# Lokasi di cPanel: /public_html/senja-resto.my.id/backend-php/.htaccess
+# ==========================================================================
+
+# Matikan directory listing
+Options -Indexes
+
+# Blokir akses langsung browser ke semua file internal kecuali send-order-email.php
+<FilesMatch "^(config\.local\.php|config\.example\.php|bootstrap\.php|db\.php|mailer-service\.php|smtp-mailer\.php|schema-mysql\.sql|README\.md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
