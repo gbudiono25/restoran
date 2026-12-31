@@ -60,6 +60,19 @@ return [
         'password_hash' => 'ISI_DENGAN_HASIL_PASSWORD_HASH_BCRYPT'
     ],
 
+    // Informasi Rekening Pembayaran Manual (ditampilkan di halaman checkout & email pembeli)
+    'payment' => [
+        'bank_accounts' => [
+            [
+                'bank_name'      => 'Bank BCA',
+                'account_number' => '1234567890',
+                'account_holder' => 'Senja Resto & Café'
+            ]
+        ],
+        'instructions'      => 'Silakan transfer sesuai nominal Total Pembayaran ke rekening resmi di atas, lalu unggah foto/screenshot bukti transfer pada halaman pesanan Anda.',
+        'max_proof_size_mb' => 5
+    ],
+
     // Koordinat, Aturan Delivery & Instruksi Pembayaran (untuk email konfirmasi pembeli)
     'restaurant_name'            => 'Senja Resto & Café',
     'restaurant_address'         => 'Jl. Wibawa Mukti II No.4, RT.001/RW.5, Jatiasih, Kec. Jatiasih, Kota Bekasi, Jawa Barat 17423',

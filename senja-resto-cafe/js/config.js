@@ -16,14 +16,17 @@ window.SENJA_CONFIG = {
     operatingHours: 'Senin - Minggu: 08:00 - 23:00 WIB'
   },
 
-  // Konfigurasi pengiriman pesanan melalui Email (Backend PHP Rumahweb)
+  // Konfigurasi pengiriman pesanan & sinkronisasi status (Backend PHP Rumahweb)
   // Kredensial SMTP disimpan terpisah di backend-php/config.local.php
   email: {
     enabled: true,
     endpoint: 'backend-php/send-order-email.php',
+    statusEndpoint: 'backend-php/order-status.php',
+    uploadProofEndpoint: 'backend-php/upload-payment-proof.php',
     adminEmail: 'admin@senja-resto.my.id',
     ccEmail: 'admin@khania-studio.com',
-    timeoutMs: 15000
+    timeoutMs: 15000,
+    pollIntervalMs: 10000
   },
 
   // Aturan ongkos kirim Delivery berdasarkan jarak aktual restoran ke tujuan

@@ -1,13 +1,11 @@
 -- ============================================================================
--- Senja Resto & Café - Skema Database MySQL (Opsional jika memilih MySQL cPanel)
+-- Senja Resto & Café - Skema Database MySQL (Sinkron dengan SQLite)
 -- ============================================================================
--- Default sistem memakai SQLite (otomatis dibuat di backend-php/storage/orders.sqlite).
--- Jika Anda memilih menggunakan MySQL di cPanel Rumahweb, jalankan SQL ini di
--- phpMyAdmin lalu set 'db' => ['driver' => 'mysql', ...] di backend-php/config.local.php.
 
 CREATE TABLE IF NOT EXISTS orders (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     order_ref VARCHAR(40) NOT NULL UNIQUE,
+    access_token VARCHAR(64) NULL,
     idempotency_key VARCHAR(80) NULL UNIQUE,
     created_at DATETIME NOT NULL,
     updated_at DATETIME NOT NULL,
@@ -25,6 +23,13 @@ CREATE TABLE IF NOT EXISTS orders (
     shipping_fee INT NULL,
     grand_total INT NOT NULL,
     order_status VARCHAR(40) NOT NULL,
+    payment_status VARCHAR(35) NOT NULL DEFAULT 'unpaid',
+    payment_proof_filename VARCHAR(255) NULL,
+    payment_proof_mime VARCHAR(80) NULL,
+    payment_proof_uploaded_at DATETIME NULL,
+    payment_verified_at DATETIME NULL,
+    payment_verified_by VARCHAR(60) NULL,
+    payment_rejection_reason TEXT NULL,
     admin_email_status VARCHAR(25) NOT NULL DEFAULT 'pending',
     admin_email_error TEXT NULL,
     customer_email_status VARCHAR(25) NOT NULL DEFAULT 'not_applicable',
@@ -32,6 +37,7 @@ CREATE TABLE IF NOT EXISTS orders (
     shipping_confirmed_at DATETIME NULL,
     shipping_confirmed_by VARCHAR(60) NULL,
     INDEX idx_orders_shipping_status (shipping_status),
+    INDEX idx_orders_payment_status (payment_status),
     INDEX idx_orders_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

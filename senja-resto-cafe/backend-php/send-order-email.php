@@ -188,7 +188,7 @@ if ($orderType === 'delivery') {
 }
 
 $grandTotal = ($shippingFee !== null) ? ($itemsSubtotal + $shippingFee) : $itemsSubtotal;
-$initialOrderStatus = ($shippingStatus === 'pending_confirmation') ? 'menunggu_konfirmasi_ongkir' : 'menunggu_konfirmasi';
+$initialOrderStatus = ($shippingStatus === 'pending_confirmation') ? 'menunggu_konfirmasi_ongkir' : 'menunggu_pembayaran';
 
 // Simpan ke database terlebih dahulu (dengan pencegahan duplikasi idempotency)
 try {
@@ -236,25 +236,8 @@ try {
     exit;
 }
 
-// Bangun data ringkasan pesanan dari record database tersimpan
-$savedShippingStatus = (string)$savedOrder['shipping_status'];
-$savedShippingFee = $savedOrder['shipping_fee'] !== null ? (int)$savedOrder['shipping_fee'] : null;
-$savedShippingLabel = ($savedShippingStatus === 'pending_confirmation')
-    ? 'Menunggu Konfirmasi Ongkos Kirim'
-    : ($savedShippingFee !== null ? senja_format_rupiah($savedShippingFee) : 'Rp 0');
-
-$orderSummaryPayload = [
-    'orderRef'       => (string)$savedOrder['order_ref'],
-    'timestamp'      => date('d M Y, H:i', strtotime((string)$savedOrder['created_at'])) . ' WIB',
-    'itemsSubtotal'  => (int)$savedOrder['items_subtotal'],
-    'shippingStatus' => $savedShippingStatus,
-    'shippingFee'    => $savedShippingFee,
-    'shippingLabel'  => $savedShippingLabel,
-    'shippingNote'   => $shippingNote,
-    'distanceKm'     => $savedOrder['distance_km'] !== null ? (float)$savedOrder['distance_km'] : null,
-    'grandTotal'     => (int)$savedOrder['grand_total'],
-    'orderStatus'    => (string)$savedOrder['order_status']
-];
+// Bangun data ringkasan pesanan lengkap dari record database tersimpan (termasuk accessToken & paymentInfo)
+$orderSummaryPayload = senja_build_public_order_payload($savedOrder, $config);
 
 // Jika pesanan idempoten sebelumnya sudah sukses kirim email, jangan kirim ulang
 if ($duplicatePrevented && ($savedOrder['admin_email_status'] ?? '') === 'sent') {

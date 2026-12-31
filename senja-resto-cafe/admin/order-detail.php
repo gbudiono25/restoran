@@ -27,29 +27,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $flashError = 'Pesanan tidak ditemukan atau nomor referensi tidak valid.';
     } elseif ($action === 'confirm_shipping') {
         $rawFee = trim((string)($_POST['shipping_fee'] ?? ''));
-        $newStatus = trim((string)($_POST['order_status'] ?? 'dikonfirmasi'));
+        $newStatus = trim((string)($_POST['order_status'] ?? 'menunggu_pembayaran'));
 
-        // Validasi ketat nominal ongkos kirim (harus bilangan bulat >= 0)
         if ($rawFee === '' || !preg_match('/^\d+$/', $rawFee)) {
             $flashError = 'Nominal ongkos kirim harus berupa angka bulat yang valid dan tidak boleh negatif.';
         } else {
             $shippingFeeInt = (int)$rawFee;
             try {
-                // Server menghitung ulang grand_total = items_subtotal + shipping_fee
+                // Server menghitung ulang grand_total = items_subtotal + shipping_fee & membuka tahap pembayaran
                 $order = senja_order_confirm_shipping($pdo, (string)$order['order_ref'], $shippingFeeInt, $newStatus, $currentUser);
 
-                // Kirim email pemberitahuan ke pembeli jika alamat email tersedia
                 if (!empty($order['customer_email'])) {
                     $mailRes = senja_send_and_log_customer_email($pdo, $config, $order);
                     $order = senja_order_find_by_ref($pdo, (string)$order['order_ref']);
 
                     if (!empty($mailRes['success'])) {
-                        $flashSuccess = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil dikonfirmasi, total pembayaran dihitung ulang menjadi ' . senja_format_rupiah((int)$order['grand_total']) . ', dan email pemberitahuan berhasil dikirim kepada pembeli (' . $order['customer_email'] . ').';
+                        $flashSuccess = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil dikonfirmasi (Total Pembayaran: ' . senja_format_rupiah((int)$order['grand_total']) . ') dan email pemberitahuan + tautan pembayaran telah dikirim ke ' . $order['customer_email'] . '.';
                     } else {
-                        $flashWarning = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil dikonfirmasi dan tersimpan di database (Total: ' . senja_format_rupiah((int)$order['grand_total']) . '), namun pengiriman email ke pembeli gagal (' . ($mailRes['error'] ?: 'gangguan server email') . '). Anda dapat mencoba kirim ulang email atau menghubungi WhatsApp pembeli.';
+                        $flashWarning = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil disimpan di database (Total: ' . senja_format_rupiah((int)$order['grand_total']) . '), namun email ke pembeli gagal dikirim (' . ($mailRes['error'] ?: 'gangguan server email') . '). Halaman pelanggan tetap akan tersinkronisasi otomatis.';
                     }
                 } else {
-                    $flashSuccess = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil dikonfirmasi dan tersimpan di database (Total Pembayaran: ' . senja_format_rupiah((int)$order['grand_total']) . '). Pembeli tidak mencantumkan email — silakan konfirmasi ke nomor WhatsApp pembeli.';
+                    $flashSuccess = 'Ongkos kirim sebesar ' . senja_format_rupiah($shippingFeeInt) . ' berhasil dikonfirmasi (Total Pembayaran: ' . senja_format_rupiah((int)$order['grand_total']) . '). Pembeli tidak mencantumkan email — Anda dapat mengirimkan tautan halaman pesanan ke WhatsApp pembeli.';
+                }
+            } catch (Throwable $e) {
+                $flashError = $e->getMessage();
+            }
+        }
+    } elseif ($action === 'verify_payment') {
+        $decision = trim((string)($_POST['decision'] ?? ''));
+        $reason = trim((string)($_POST['rejection_reason'] ?? ''));
+
+        if (empty($order['payment_proof_filename'])) {
+            $flashError = 'Belum ada bukti transfer yang diunggah oleh pelanggan.';
+        } else {
+            try {
+                $order = senja_order_verify_payment($pdo, (string)$order['order_ref'], $decision, $reason, $currentUser);
+                $isApproved = ($decision === 'approve');
+
+                if (!empty($order['customer_email'])) {
+                    $mailRes = senja_send_and_log_customer_payment_status_email($pdo, $config, $order, $isApproved);
+                    $order = senja_order_find_by_ref($pdo, (string)$order['order_ref']);
+
+                    if (!empty($mailRes['success'])) {
+                        $flashSuccess = $isApproved
+                            ? 'Pembayaran berhasil disetujui & diverifikasi. Email konfirmasi pembayaran telah dikirim ke pembeli.'
+                            : 'Bukti pembayaran ditolak dan status diperbarui. Email pemberitahuan telah dikirim agar pembeli dapat mengunggah ulang bukti transfer.';
+                    } else {
+                        $flashWarning = ($isApproved ? 'Pembayaran berhasil disetujui' : 'Bukti pembayaran ditolak') . ' dan tersimpan di database, namun email pemberitahuan ke pembeli gagal dikirim (' . ($mailRes['error'] ?: 'gangguan server email') . ').';
+                    }
+                } else {
+                    $flashSuccess = $isApproved
+                        ? 'Pembayaran berhasil disetujui & diverifikasi. Status halaman pelanggan telah diperbarui.'
+                        : 'Bukti pembayaran ditolak. Pelanggan kini dapat mengunggah ulang bukti transfer melalui halaman pesanannya.';
                 }
             } catch (Throwable $e) {
                 $flashError = $e->getMessage();
@@ -92,6 +121,7 @@ $csrfToken = senja_admin_csrf_token();
 $orderTypeLabels = senja_order_type_labels();
 $orderStatusLabels = senja_order_status_labels();
 $shippingStatusLabels = senja_shipping_status_labels();
+$paymentStatusLabels = senja_payment_status_labels();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -150,13 +180,18 @@ $shippingStatusLabels = senja_shipping_status_labels();
           $shipStatus = (string)$order['shipping_status'];
           $shipFee = $order['shipping_fee'] !== null ? (int)$order['shipping_fee'] : null;
           $itemsSubtotal = (int)$order['items_subtotal'];
-          $grandTotal = (int)$order['grand_total'];
+          $grandTotal = ($shipFee !== null) ? ($itemsSubtotal + $shipFee) : $itemsSubtotal;
           $distanceKm = $order['distance_km'] !== null ? (float)$order['distance_km'] : null;
+          $payStatus = (string)($order['payment_status'] ?? ($shipStatus === 'pending_confirmation' ? 'waiting_shipping_confirmation' : 'unpaid'));
           $mapsUrl = ($order['delivery_lat'] !== null && $order['delivery_lng'] !== null)
               ? 'https://www.google.com/maps?q=' . rawurlencode($order['delivery_lat'] . ',' . $order['delivery_lng'])
               : '';
           $isDelivery = ($order['order_type'] === 'delivery');
           $needsShippingConfirm = ($shipStatus === 'pending_confirmation');
+          $hasProof = !empty($order['payment_proof_filename']);
+          $isProofImage = $hasProof && strpos((string)($order['payment_proof_mime'] ?? ''), 'image/') === 0;
+          $proofUrl = 'payment-proof.php?ref=' . rawurlencode((string)$order['order_ref']);
+          $customerOrderUrl = senja_build_customer_order_url($config, $order);
         ?>
 
         <div class="detail-header-card">
@@ -172,11 +207,14 @@ $shippingStatusLabels = senja_shipping_status_labels();
             <span class="badge <?php echo $needsShippingConfirm ? 'badge-warning' : 'badge-success'; ?>">
               Ongkir: <?php echo senja_escape_html($shippingStatusLabels[$shipStatus] ?? $shipStatus); ?>
             </span>
+            <span class="badge badge-pay-<?php echo senja_escape_html($payStatus); ?>">
+              Bayar: <?php echo senja_escape_html($paymentStatusLabels[$payStatus] ?? $payStatus); ?>
+            </span>
           </div>
         </div>
 
         <div class="detail-grid">
-          <!-- Left Column: Customer Info, Items, Email Logs -->
+          <!-- Left Column -->
           <div class="detail-left">
             <section class="detail-card">
               <h2><i class="fas fa-user"></i> Data Pembeli &amp; Pengiriman</h2>
@@ -207,7 +245,7 @@ $shippingStatusLabels = senja_shipping_status_labels();
                     <dd>
                       <strong><?php echo senja_escape_html(senja_format_km($distanceKm)); ?></strong>
                       <?php if ($mapsUrl !== ''): ?>
-                        &nbsp;<a href="<?php echo senja_escape_html($mapsUrl); ?>" target="_blank" rel="noopener noreferrer" class="inline-link"><i class="fas fa-map-marker-alt"></i> Buka di Google Maps</a>
+                        &nbsp;<a href="<?php echo senja_escape_html($mapsUrl); ?>" target="_blank" rel="noopener noreferrer" class="inline-link"><i class="fas fa-map-marker-alt"></i> Google Maps</a>
                       <?php endif; ?>
                     </dd>
                   </div>
@@ -216,11 +254,17 @@ $shippingStatusLabels = senja_shipping_status_labels();
                   <dt>Catatan Tambahan</dt>
                   <dd><?php echo nl2br(senja_escape_html((string)($order['notes'] ?: '-'))); ?></dd>
                 </div>
+                <div>
+                  <dt>Tautan Halaman Pesanan Pelanggan</dt>
+                  <dd>
+                    <a href="<?php echo senja_escape_html($customerOrderUrl); ?>" target="_blank" rel="noopener noreferrer" class="inline-link"><i class="fas fa-external-link-alt"></i> Buka Halaman Pelanggan</a>
+                  </dd>
+                </div>
               </dl>
             </section>
 
             <section class="detail-card">
-              <h2><i class="fas fa-utensils"></i> Rincian Produk</h2>
+              <h2><i class="fas fa-utensils"></i> Rincian Produk &amp; Total Pembayaran</h2>
               <div class="table-responsive">
                 <table class="items-table">
                   <thead>
@@ -258,7 +302,7 @@ $shippingStatusLabels = senja_shipping_status_labels();
                     </tr>
                     <tr class="total-row">
                       <td colspan="3" class="text-right">
-                        <strong><?php echo $needsShippingConfirm ? 'Total Sementara (Belum Termasuk Ongkir)' : 'Total Pembayaran'; ?></strong>
+                        <strong><?php echo $needsShippingConfirm ? 'Total Sementara (Belum Termasuk Ongkir)' : 'Total Pembayaran Akhir'; ?></strong>
                       </td>
                       <td class="text-right"><strong><?php echo senja_escape_html(senja_format_rupiah($grandTotal)); ?></strong></td>
                     </tr>
@@ -324,18 +368,19 @@ $shippingStatusLabels = senja_shipping_status_labels();
             </section>
           </div>
 
-          <!-- Right Column: Shipping Confirmation Form & Order Status -->
+          <!-- Right Column: Shipping Confirmation + Payment Verification + Order Status -->
           <aside class="detail-right">
+            <!-- 1. Shipping Confirmation Form -->
             <?php if ($isDelivery): ?>
               <section class="detail-card action-card <?php echo $needsShippingConfirm ? 'highlight-warning' : ''; ?>">
                 <h2><i class="fas fa-truck"></i> Konfirmasi Ongkos Kirim</h2>
                 <?php if ($needsShippingConfirm): ?>
-                  <p class="action-hint">Pesanan Delivery ini menunggu penentuan nominal ongkos kirim dari Admin. Masukkan nominal ongkir untuk menghitung total pembayaran secara otomatis dan mengirim pemberitahuan ke pembeli.</p>
+                  <p class="action-hint">Masukkan nominal ongkos kirim. Setelah disimpan, halaman pelanggan otomatis menampilkan total pembayaran final dan membuka tahap unggah bukti transfer.</p>
                 <?php else: ?>
                   <p class="action-hint">
-                    Status ongkos kirim saat ini: <strong><?php echo senja_escape_html($shippingStatusLabels[$shipStatus] ?? $shipStatus); ?></strong>.
+                    Status ongkir: <strong><?php echo senja_escape_html($shippingStatusLabels[$shipStatus] ?? $shipStatus); ?></strong>.
                     <?php if (!empty($order['shipping_confirmed_at'])): ?>
-                      <br>Dikonfirmasi pada <?php echo senja_escape_html((string)$order['shipping_confirmed_at']); ?> oleh <?php echo senja_escape_html((string)$order['shipping_confirmed_by']); ?>.
+                      <br>Dikonfirmasi: <?php echo senja_escape_html((string)$order['shipping_confirmed_at']); ?> (<?php echo senja_escape_html((string)$order['shipping_confirmed_by']); ?>).
                     <?php endif; ?>
                   </p>
                 <?php endif; ?>
@@ -358,7 +403,7 @@ $shippingStatusLabels = senja_shipping_status_labels();
                       placeholder="Contoh: 45000"
                       required
                     >
-                    <small class="help-text">Masukkan angka bulat tanpa titik/koma (contoh: 45000 untuk Rp 45.000).</small>
+                    <small class="help-text">Angka bulat tanpa titik/koma (contoh: 45000 untuk Rp 45.000).</small>
                   </div>
 
                   <div class="auto-total-box" data-items-subtotal="<?php echo $itemsSubtotal; ?>">
@@ -382,7 +427,8 @@ $shippingStatusLabels = senja_shipping_status_labels();
                     <select id="confirm-order-status" name="order_status" class="form-control">
                       <?php foreach ($orderStatusLabels as $stKey => $stLabel): ?>
                         <?php
-                          $selectedDefault = ($needsShippingConfirm && $stKey === 'dikonfirmasi')
+                          if ($stKey === 'menunggu_konfirmasi' && $order['order_status'] !== 'menunggu_konfirmasi') continue;
+                          $selectedDefault = ($needsShippingConfirm && $stKey === 'menunggu_pembayaran')
                               || (!$needsShippingConfirm && $order['order_status'] === $stKey);
                         ?>
                         <option value="<?php echo senja_escape_html($stKey); ?>" <?php echo $selectedDefault ? 'selected' : ''; ?>>
@@ -395,19 +441,91 @@ $shippingStatusLabels = senja_shipping_status_labels();
                   <button type="submit" class="btn btn-primary btn-block">
                     <i class="fas fa-check-circle"></i> Simpan Konfirmasi Ongkos Kirim
                   </button>
-
-                  <p class="submit-subnote">
-                    <?php if (!empty($order['customer_email'])): ?>
-                      <i class="fas fa-envelope"></i> Email pemberitahuan total pembayaran akan dikirim otomatis ke <strong><?php echo senja_escape_html((string)$order['customer_email']); ?></strong>.
-                    <?php else: ?>
-                      <i class="fas fa-info-circle"></i> Pembeli tidak mengisi email; silakan kabari total pembayaran melalui WhatsApp <strong><?php echo senja_escape_html((string)$order['customer_whatsapp']); ?></strong>.
-                    <?php endif; ?>
-                  </p>
                 </form>
               </section>
             <?php endif; ?>
 
-            <!-- General Order Status Form -->
+            <!-- 2. Payment Verification Panel -->
+            <section class="detail-card action-card <?php echo $payStatus === 'waiting_verification' ? 'highlight-info' : ''; ?>">
+              <h2><i class="fas fa-file-invoice-dollar"></i> Verifikasi Pembayaran</h2>
+              <p class="action-hint">
+                Status Pembayaran:
+                <span class="badge badge-pay-<?php echo senja_escape_html($payStatus); ?>">
+                  <?php echo senja_escape_html($paymentStatusLabels[$payStatus] ?? $payStatus); ?>
+                </span>
+              </p>
+
+              <?php if (!$hasProof): ?>
+                <div class="proof-empty-box">
+                  <i class="fas fa-receipt"></i>
+                  <p>Pelanggan belum mengunggah bukti transfer untuk pesanan ini.</p>
+                </div>
+              <?php else: ?>
+                <div class="proof-preview-card">
+                  <div class="proof-meta">
+                    <span>Diunggah: <strong><?php echo senja_escape_html((string)$order['payment_proof_uploaded_at']); ?></strong></span>
+                    <?php if (!empty($order['payment_verified_at'])): ?>
+                      <span>Diverifikasi: <strong><?php echo senja_escape_html((string)$order['payment_verified_at']); ?></strong> (<?php echo senja_escape_html((string)$order['payment_verified_by']); ?>)</span>
+                    <?php endif; ?>
+                  </div>
+
+                  <?php if ($isProofImage): ?>
+                    <a href="<?php echo senja_escape_html($proofUrl); ?>" target="_blank" rel="noopener noreferrer" class="proof-thumb-link">
+                      <img src="<?php echo senja_escape_html($proofUrl); ?>" alt="Bukti Transfer <?php echo senja_escape_html((string)$order['order_ref']); ?>" class="proof-thumb-img">
+                    </a>
+                  <?php else: ?>
+                    <div class="proof-pdf-box">
+                      <i class="fas fa-file-pdf"></i>
+                      <span>Dokumen Bukti Transfer (PDF)</span>
+                    </div>
+                  <?php endif; ?>
+
+                  <div class="proof-actions-row">
+                    <a href="<?php echo senja_escape_html($proofUrl); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-dark btn-sm">
+                      <i class="fas fa-external-link-alt"></i> Lihat Penuh
+                    </a>
+                    <a href="<?php echo senja_escape_html($proofUrl); ?>&amp;download=1" class="btn btn-outline-dark btn-sm">
+                      <i class="fas fa-download"></i> Unduh Bukti
+                    </a>
+                  </div>
+                </div>
+
+                <?php if (!empty($order['payment_rejection_reason'])): ?>
+                  <div class="alert alert-danger" style="margin-top:12px;">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Alasan penolakan terakhir: <?php echo senja_escape_html((string)$order['payment_rejection_reason']); ?></span>
+                  </div>
+                <?php endif; ?>
+
+                <?php if ($payStatus !== 'verified'): ?>
+                  <form method="POST" action="order-detail.php?ref=<?php echo rawurlencode((string)$order['order_ref']); ?>" class="verify-approve-form">
+                    <input type="hidden" name="csrf_token" value="<?php echo senja_escape_html($csrfToken); ?>">
+                    <input type="hidden" name="order_ref" value="<?php echo senja_escape_html((string)$order['order_ref']); ?>">
+                    <input type="hidden" name="action" value="verify_payment">
+                    <input type="hidden" name="decision" value="approve">
+                    <button type="submit" class="btn btn-primary btn-block">
+                      <i class="fas fa-check-double"></i> Setujui Pembayaran
+                    </button>
+                  </form>
+
+                  <form method="POST" action="order-detail.php?ref=<?php echo rawurlencode((string)$order['order_ref']); ?>" class="verify-reject-form">
+                    <input type="hidden" name="csrf_token" value="<?php echo senja_escape_html($csrfToken); ?>">
+                    <input type="hidden" name="order_ref" value="<?php echo senja_escape_html((string)$order['order_ref']); ?>">
+                    <input type="hidden" name="action" value="verify_payment">
+                    <input type="hidden" name="decision" value="reject">
+                    <div class="form-group" style="margin-top:12px;margin-bottom:8px;">
+                      <label for="rejection-reason">Alasan Penolakan (jika menolak bukti)</label>
+                      <input type="text" id="rejection-reason" name="rejection_reason" class="form-control" placeholder="Misal: Nominal transfer tidak sesuai atau gambar buram" required>
+                    </div>
+                    <button type="submit" class="btn btn-danger btn-block">
+                      <i class="fas fa-times-circle"></i> Tolak Bukti Pembayaran
+                    </button>
+                  </form>
+                <?php endif; ?>
+              <?php endif; ?>
+            </section>
+
+            <!-- 3. General Order Status Form -->
             <section class="detail-card action-card">
               <h2><i class="fas fa-tasks"></i> Ubah Status Pesanan</h2>
               <form method="POST" action="order-detail.php?ref=<?php echo rawurlencode((string)$order['order_ref']); ?>">
@@ -419,6 +537,7 @@ $shippingStatusLabels = senja_shipping_status_labels();
                   <label for="order-status-select">Status Transaksi</label>
                   <select id="order-status-select" name="order_status" class="form-control">
                     <?php foreach ($orderStatusLabels as $stKey => $stLabel): ?>
+                      <?php if ($stKey === 'menunggu_konfirmasi' && $order['order_status'] !== 'menunggu_konfirmasi') continue; ?>
                       <option value="<?php echo senja_escape_html($stKey); ?>" <?php echo $order['order_status'] === $stKey ? 'selected' : ''; ?>>
                         <?php echo senja_escape_html($stLabel); ?>
                       </option>

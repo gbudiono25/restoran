@@ -10,7 +10,7 @@ $config = senja_get_config();
 $pdo = senja_db_connect($config);
 
 $filter = (string)($_GET['filter'] ?? 'all');
-$allowedFilters = ['all', 'pending_shipping', 'confirmed_shipping', 'email_failed'];
+$allowedFilters = ['all', 'pending_shipping', 'waiting_payment_verification', 'confirmed_shipping', 'email_failed'];
 if (!in_array($filter, $allowedFilters, true)) {
     $filter = 'all';
 }
@@ -21,7 +21,7 @@ $orders = senja_order_list($pdo, $filter, $search);
 
 $orderTypeLabels = senja_order_type_labels();
 $orderStatusLabels = senja_order_status_labels();
-$shippingStatusLabels = senja_shipping_status_labels();
+$paymentStatusLabels = senja_payment_status_labels();
 $currentUser = senja_admin_current_user();
 ?>
 <!DOCTYPE html>
@@ -59,26 +59,30 @@ $currentUser = senja_admin_current_user();
       <div class="page-title-bar">
         <div>
           <h1>Daftar Pesanan Online</h1>
-          <p>Pantau pesanan masuk, konfirmasi ongkos kirim untuk jarak &gt; 3 km, dan cek status pengiriman email.</p>
+          <p>Pantau pesanan masuk, konfirmasi ongkos kirim (&gt; 3 km), verifikasi bukti transfer pelanggan, dan cek status email.</p>
         </div>
       </div>
 
       <!-- KPI Cards -->
-      <section class="kpi-grid">
+      <section class="kpi-grid kpi-grid-5">
         <a href="index.php?filter=all" class="kpi-card <?php echo $filter === 'all' ? 'active' : ''; ?>">
           <span class="kpi-label">Total Pesanan</span>
           <strong class="kpi-value"><?php echo $counts['total']; ?></strong>
         </a>
         <a href="index.php?filter=pending_shipping" class="kpi-card kpi-warning <?php echo $filter === 'pending_shipping' ? 'active' : ''; ?>">
-          <span class="kpi-label">Menunggu Konfirmasi Ongkir</span>
+          <span class="kpi-label">Konfirmasi Ongkir</span>
           <strong class="kpi-value"><?php echo $counts['pending_shipping']; ?></strong>
         </a>
+        <a href="index.php?filter=waiting_payment_verification" class="kpi-card kpi-info <?php echo $filter === 'waiting_payment_verification' ? 'active' : ''; ?>">
+          <span class="kpi-label">Verifikasi Pembayaran</span>
+          <strong class="kpi-value"><?php echo $counts['waiting_payment_verification']; ?></strong>
+        </a>
         <a href="index.php?filter=confirmed_shipping" class="kpi-card kpi-success <?php echo $filter === 'confirmed_shipping' ? 'active' : ''; ?>">
-          <span class="kpi-label">Ongkir Tetap / Terkonfirmasi</span>
+          <span class="kpi-label">Ongkir Terkonfirmasi</span>
           <strong class="kpi-value"><?php echo $counts['confirmed_shipping']; ?></strong>
         </a>
         <a href="index.php?filter=email_failed" class="kpi-card kpi-danger <?php echo $filter === 'email_failed' ? 'active' : ''; ?>">
-          <span class="kpi-label">Email Perlu Cek / Gagal</span>
+          <span class="kpi-label">Email Perlu Cek</span>
           <strong class="kpi-value"><?php echo $counts['email_failed']; ?></strong>
         </a>
       </section>
@@ -91,6 +95,12 @@ $currentUser = senja_admin_current_user();
             Perlu Konfirmasi Ongkir
             <?php if ($counts['pending_shipping'] > 0): ?>
               <span class="tab-count"><?php echo $counts['pending_shipping']; ?></span>
+            <?php endif; ?>
+          </a>
+          <a href="index.php?filter=waiting_payment_verification" class="filter-tab <?php echo $filter === 'waiting_payment_verification' ? 'active' : ''; ?>">
+            Verifikasi Pembayaran
+            <?php if ($counts['waiting_payment_verification'] > 0): ?>
+              <span class="tab-count tab-count-info"><?php echo $counts['waiting_payment_verification']; ?></span>
             <?php endif; ?>
           </a>
           <a href="index.php?filter=confirmed_shipping" class="filter-tab <?php echo $filter === 'confirmed_shipping' ? 'active' : ''; ?>">Ongkir Terkonfirmasi</a>
@@ -120,11 +130,10 @@ $currentUser = senja_admin_current_user();
                   <th>No. Referensi &amp; Waktu</th>
                   <th>Pembeli</th>
                   <th>Jenis &amp; Jarak</th>
-                  <th>Total Produk</th>
                   <th>Ongkos Kirim</th>
                   <th>Total Pembayaran</th>
-                  <th>Status</th>
-                  <th>Email</th>
+                  <th>Pembayaran</th>
+                  <th>Status Pesanan</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -133,8 +142,7 @@ $currentUser = senja_admin_current_user();
                   <?php
                     $shipStatus = (string)$order['shipping_status'];
                     $shipFee = $order['shipping_fee'] !== null ? (int)$order['shipping_fee'] : null;
-                    $adminMailStatus = (string)($order['admin_email_status'] ?? 'pending');
-                    $custMailStatus = (string)($order['customer_email_status'] ?? 'not_applicable');
+                    $payStatus = (string)($order['payment_status'] ?? ($shipStatus === 'pending_confirmation' ? 'waiting_shipping_confirmation' : 'unpaid'));
                   ?>
                   <tr>
                     <td>
@@ -154,7 +162,6 @@ $currentUser = senja_admin_current_user();
                         <div class="cell-sub">Jarak: <?php echo senja_escape_html(senja_format_km($order['distance_km'] !== null ? (float)$order['distance_km'] : null)); ?></div>
                       <?php endif; ?>
                     </td>
-                    <td><?php echo senja_escape_html(senja_format_rupiah((int)$order['items_subtotal'])); ?></td>
                     <td>
                       <?php if ($shipStatus === 'pending_confirmation'): ?>
                         <span class="badge badge-warning">Menunggu Konfirmasi</span>
@@ -170,9 +177,12 @@ $currentUser = senja_admin_current_user();
                     </td>
                     <td>
                       <strong><?php echo senja_escape_html(senja_format_rupiah((int)$order['grand_total'])); ?></strong>
-                      <?php if ($shipStatus === 'pending_confirmation'): ?>
-                        <div class="cell-sub text-warning">Belum termasuk ongkir</div>
-                      <?php endif; ?>
+                      <div class="cell-sub">Produk: <?php echo senja_escape_html(senja_format_rupiah((int)$order['items_subtotal'])); ?></div>
+                    </td>
+                    <td>
+                      <span class="badge badge-pay-<?php echo senja_escape_html($payStatus); ?>">
+                        <?php echo senja_escape_html($paymentStatusLabels[$payStatus] ?? $payStatus); ?>
+                      </span>
                     </td>
                     <td>
                       <span class="badge badge-status-<?php echo senja_escape_html((string)$order['order_status']); ?>">
@@ -180,20 +190,14 @@ $currentUser = senja_admin_current_user();
                       </span>
                     </td>
                     <td>
-                      <div class="mail-status-stack">
-                        <span class="mini-pill pill-<?php echo senja_escape_html($adminMailStatus); ?>" title="Status Email Admin">
-                          Admin: <?php echo senja_escape_html($adminMailStatus); ?>
-                        </span>
-                        <?php if ($custMailStatus !== 'not_applicable'): ?>
-                          <span class="mini-pill pill-<?php echo senja_escape_html($custMailStatus); ?>" title="Status Email Pembeli">
-                            Pembeli: <?php echo senja_escape_html($custMailStatus); ?>
-                          </span>
-                        <?php endif; ?>
-                      </div>
-                    </td>
-                    <td>
                       <a href="order-detail.php?ref=<?php echo rawurlencode((string)$order['order_ref']); ?>" class="btn btn-primary btn-sm">
-                        <?php echo $shipStatus === 'pending_confirmation' ? '<i class="fas fa-truck"></i> Konfirmasi Ongkir' : '<i class="fas fa-eye"></i> Detail'; ?>
+                        <?php if ($shipStatus === 'pending_confirmation'): ?>
+                          <i class="fas fa-truck"></i> Konfirmasi Ongkir
+                        <?php elseif ($payStatus === 'waiting_verification'): ?>
+                          <i class="fas fa-file-invoice-dollar"></i> Verifikasi Bayar
+                        <?php else: ?>
+                          <i class="fas fa-eye"></i> Detail
+                        <?php endif; ?>
                       </a>
                     </td>
                   </tr>

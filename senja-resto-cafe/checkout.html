@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout Pesanan - Senja Resto & Café</title>
-  <meta name="description" content="Lengkapi data pemesanan Anda dan kirim rincian pesanan Senja Resto & Café langsung melalui email ke Admin.">
+  <title>Checkout &amp; Pembayaran - Senja Resto &amp; Café</title>
+  <meta name="description" content="Lengkapi data pemesanan Anda, pantau status konfirmasi ongkos kirim, dan selesaikan pembayaran transfer manual Senja Resto & Café.">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261230c">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
   <!-- Page Banner -->
   <section class="page-header-banner">
     <div class="container">
-      <h1>Checkout Pesanan</h1>
+      <h1>Checkout &amp; Pembayaran</h1>
       <div class="breadcrumb">
         <a href="index.html">Home</a> / <a href="cart.html">Keranjang</a> / <span>Checkout</span>
       </div>
@@ -62,6 +62,17 @@
   <!-- Checkout Section -->
   <section class="section-padding checkout-page-section">
     <div class="container">
+      <!-- Banner Pesanan Aktif (tampil jika pelanggan punya pesanan aktif saat sedang membuka form keranjang baru) -->
+      <div id="active-order-shortcut" class="active-order-shortcut" style="display: none;">
+        <div>
+          <i class="fas fa-receipt"></i>
+          <span>Anda memiliki pesanan aktif <strong id="shortcut-order-ref">-</strong>.</span>
+        </div>
+        <button type="button" id="btn-open-active-order" class="btn btn-primary btn-sm">
+          <i class="fas fa-sync-alt"></i> Lihat Status &amp; Pembayaran
+        </button>
+      </div>
+
       <!-- Empty Cart Guard -->
       <div id="checkout-empty-state" class="empty-state-card" style="display: none;">
         <div class="empty-state-icon">
@@ -72,32 +83,129 @@
         <a href="menu.html" class="btn btn-primary"><i class="fas fa-utensils"></i> Pilih Menu Sekarang</a>
       </div>
 
-      <!-- Order Success Confirmation Panel (HANYA tampil jika pengiriman email server BERHASIL) -->
+      <!-- Live Order Tracking, Shipping Sync & Payment Panel (tersinkronisasi langsung dengan database) -->
       <div id="order-confirmation-panel" class="order-confirmation-panel" style="display: none;">
-        <div class="confirm-header">
-          <div class="confirm-icon confirm-icon-email"><i class="fas fa-envelope-circle-check"></i></div>
-          <div>
-            <h2>Pesanan Berhasil Dikirim melalui Email</h2>
-            <p>Nomor Referensi: <strong id="confirm-order-ref">-</strong> &bull; <span id="confirm-order-time">-</span></p>
+        <div class="confirm-header confirm-header-between">
+          <div class="confirm-header-left">
+            <div class="confirm-icon confirm-icon-email" id="confirm-status-icon"><i class="fas fa-envelope-circle-check"></i></div>
+            <div>
+              <h2 id="confirm-main-heading">Pesanan Berhasil Dikirim melalui Email</h2>
+              <p>Nomor Referensi: <strong id="confirm-order-ref">-</strong> &bull; <span id="confirm-order-time">-</span></p>
+            </div>
+          </div>
+          <div class="confirm-header-actions">
+            <button type="button" id="btn-refresh-order-status" class="btn btn-outline-dark btn-sm">
+              <i class="fas fa-sync-alt"></i> Cek Status Terbaru
+            </button>
+            <small id="order-last-sync" class="sync-timestamp"></small>
           </div>
         </div>
 
-        <div class="email-status-badge success">
-          <i class="fas fa-check-circle"></i>
-          <span>Rincian pesanan Anda telah berhasil dikirim melalui email ke Admin Senja Resto &amp; Café. Tim kami akan segera memproses dan menghubungi nomor WhatsApp Anda untuk konfirmasi.</span>
+        <!-- Live Status Badges -->
+        <div class="order-status-pills">
+          <span class="status-pill" id="live-order-status-pill">Status Pesanan: -</span>
+          <span class="status-pill" id="live-shipping-status-pill">Ongkos Kirim: -</span>
+          <span class="status-pill" id="live-payment-status-pill">Pembayaran: -</span>
         </div>
 
-        <div id="confirm-shipping-notice" class="shipping-notice-box" style="display: none;"></div>
+        <!-- Contextual Status Notification Banner -->
+        <div id="order-live-banner" class="order-live-banner info"></div>
 
-        <div class="confirm-preview-box">
-          <h4>Ringkasan Pesanan Terkirim</h4>
-          <pre id="confirm-message-preview"></pre>
+        <!-- Live Order Details & Final Payment Summary -->
+        <div class="live-order-grid">
+          <div class="live-order-summary-card">
+            <h3><i class="fas fa-clipboard-list"></i> Rincian Pesanan &amp; Pembayaran</h3>
+
+            <div class="live-customer-meta" id="live-customer-meta"></div>
+
+            <div class="live-items-list" id="live-items-list"></div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row">
+              <span>Total Harga Produk</span>
+              <strong id="live-items-subtotal">Rp 0</strong>
+            </div>
+            <div class="summary-row">
+              <span id="live-shipping-row-label">Ongkos Kirim</span>
+              <strong id="live-shipping-amount">Rp 0</strong>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total-row">
+              <span id="live-grand-total-label">Total Pembayaran Akhir</span>
+              <strong id="live-grand-total">Rp 0</strong>
+            </div>
+          </div>
+
+          <!-- Payment Transfer Info & Upload Proof Card -->
+          <div class="live-payment-card" id="customer-payment-section">
+            <h3><i class="fas fa-university"></i> Tahap Pembayaran (Transfer Manual)</h3>
+
+            <!-- Waiting Shipping State -->
+            <div id="payment-locked-shipping" class="payment-state-box warning" style="display: none;">
+              <i class="fas fa-clock"></i>
+              <div>
+                <strong>Menunggu Konfirmasi Ongkos Kirim dari Admin</strong>
+                <p>Tahap pembayaran dan unggah bukti transfer akan otomatis terbuka di halaman ini segera setelah Admin menetapkan ongkos kirim. Halaman ini memeriksa pembaruan otomatis setiap 10 detik.</p>
+              </div>
+            </div>
+
+            <!-- Payment Ready / Active State -->
+            <div id="payment-ready-area" style="display: none;">
+              <div class="bank-accounts-box">
+                <h4>Rekening Resmi Pemilik Restoran</h4>
+                <div id="live-bank-accounts"></div>
+                <p id="live-payment-instructions" class="payment-instructions-text"></p>
+              </div>
+
+              <!-- Rejection Notice if Admin rejected previous proof -->
+              <div id="payment-rejected-alert" class="checkout-error-alert" style="display: none;"></div>
+
+              <!-- Upload Proof Form (active when unpaid or rejected) -->
+              <form id="payment-proof-form" class="payment-proof-form" style="display: none;" novalidate>
+                <div id="proof-upload-feedback" class="proof-upload-feedback" style="display: none;"></div>
+
+                <div class="form-group">
+                  <label for="payment-proof-file">Unggah Bukti Transfer <span class="required-mark">*</span></label>
+                  <input type="file" id="payment-proof-file" name="payment_proof" class="form-control" accept="image/jpeg,image/png,image/webp,application/pdf" required>
+                  <small class="form-help-text" id="proof-file-hint">Format yang diterima: JPG, PNG, WEBP, atau PDF (maksimal 5 MB).</small>
+                </div>
+
+                <div id="proof-preview-wrap" class="proof-local-preview" style="display: none;">
+                  <img id="proof-preview-img" alt="Pratinjau bukti transfer">
+                  <span id="proof-preview-name"></span>
+                </div>
+
+                <button type="submit" id="btn-upload-proof" class="btn btn-primary btn-block">
+                  <i class="fas fa-upload"></i> Kirim Bukti Pembayaran
+                </button>
+              </form>
+
+              <!-- Waiting Verification State -->
+              <div id="payment-waiting-verify" class="payment-state-box info" style="display: none;">
+                <i class="fas fa-hourglass-half"></i>
+                <div>
+                  <strong>Bukti Pembayaran Sedang Diverifikasi Admin</strong>
+                  <p id="payment-uploaded-time-text">Bukti transfer Anda telah diterima. Halaman ini akan otomatis diperbarui setelah Admin menyetujui pembayaran Anda.</p>
+                </div>
+              </div>
+
+              <!-- Verified State -->
+              <div id="payment-verified-box" class="payment-state-box success" style="display: none;">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                  <strong>Pembayaran Terverifikasi!</strong>
+                  <p id="payment-verified-time-text">Terima kasih! Pembayaran Anda telah disetujui oleh Admin dan pesanan Anda segera diproses.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="confirm-actions">
-          <a href="menu.html" class="btn btn-primary">
-            <i class="fas fa-utensils"></i> Kembali ke Menu &amp; Pesan Lagi
-          </a>
+          <button type="button" id="btn-start-new-order" class="btn btn-primary">
+            <i class="fas fa-utensils"></i> Buat Pesanan Baru (Ke Menu)
+          </button>
           <a href="index.html" class="btn btn-outline-dark">
             <i class="fas fa-home"></i> Kembali ke Beranda
           </a>
@@ -224,7 +332,7 @@
                 <i class="fas fa-paper-plane"></i> Kirim Pesanan
               </button>
               <p class="checkout-disclaimer-note">
-                <i class="fas fa-envelope"></i> Rincian pesanan akan dikirim langsung ke email Admin Senja Resto &amp; Café. Tidak ada pembayaran online pada halaman ini.
+                <i class="fas fa-envelope"></i> Rincian pesanan akan dikirim langsung ke email Admin. Pembayaran dilakukan melalui transfer manual ke rekening resmi restoran setelah total pembayaran final tampil.
               </p>
             </div>
           </form>

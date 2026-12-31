@@ -2309,3 +2309,328 @@ body.dark-theme .menu-empty-search p {
     padding: 14px;
   }
 }
+
+/* ==========================================================================
+   Live Order Status Tracking, Bank Transfer & Proof Upload Panel
+   ========================================================================== */
+.active-order-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #f0fdf4;
+  border: 1px solid rgba(55, 146, 55, 0.35);
+  color: var(--primary-dark);
+  padding: 14px 18px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+
+.active-order-shortcut i {
+  color: var(--primary-green);
+  margin-right: 6px;
+}
+
+.confirm-header-between {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.confirm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.confirm-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.sync-timestamp {
+  font-size: 0.74rem;
+  color: var(--gray-600);
+}
+
+.confirm-icon-warning { background-color: #f59e0b; }
+.confirm-icon-info { background-color: #2563eb; }
+
+.order-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-pill.pill-success { background: #dcfce7; color: #166534; }
+.status-pill.pill-warning { background: #fef3c7; color: #92400e; }
+.status-pill.pill-info { background: #dbeafe; color: #1e40af; }
+.status-pill.pill-danger { background: #fee2e2; color: #b91c1c; }
+
+.order-live-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.order-live-banner i {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.order-live-banner.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.order-live-banner.warning { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
+.order-live-banner.info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+.order-live-banner.danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.live-order-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+
+.order-confirmation-panel .confirm-actions {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gray-200);
+  gap: 14px;
+}
+
+.live-order-summary-card,
+.live-payment-card {
+  background: var(--subtle-bg);
+  border: 1px solid var(--gray-200);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.live-order-summary-card h3,
+.live-payment-card h3 {
+  font-size: 1.12rem;
+  margin-bottom: 16px;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-customer-meta {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.85rem;
+}
+
+.live-meta-row span { color: var(--gray-600); flex-shrink: 0; }
+.live-meta-row strong { color: var(--dark-slate); text-align: right; word-break: break-word; }
+
+.live-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.text-success-strong { color: #166534 !important; }
+
+.payment-state-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 18px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+#payment-ready-area .payment-state-box {
+  margin-top: 26px;
+  margin-bottom: 8px;
+}
+
+.payment-state-box i { font-size: 1.3rem; margin-top: 2px; flex-shrink: 0; }
+.payment-state-box strong { display: block; margin-bottom: 6px; }
+.payment-state-box.warning { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+.payment-state-box.info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+.payment-state-box.success { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+
+.bank-accounts-box {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 26px;
+}
+
+.bank-accounts-box h4 {
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--gray-600);
+  margin-bottom: 12px;
+}
+
+.bank-account-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--light-bg);
+  border: 1px solid rgba(55, 146, 55, 0.28);
+  margin-bottom: 12px;
+}
+
+.bank-account-item > div > strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary-green);
+  margin-bottom: 4px;
+}
+
+.bank-account-number {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--primary-dark);
+  margin: 4px 0 6px 0;
+  line-height: 1.25;
+}
+
+.bank-account-item small {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--dark-slate);
+  line-height: 1.4;
+}
+
+.payment-instructions-text {
+  font-size: 0.86rem;
+  color: var(--gray-600);
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.payment-proof-form {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+  margin-bottom: 16px;
+}
+
+#btn-upload-proof {
+  margin-top: 6px;
+  margin-bottom: 4px;
+}
+
+.proof-upload-feedback {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.proof-upload-feedback.error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.proof-upload-feedback.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.proof-upload-feedback.info { background: #eff6ff; color: #1e40af; border: 1px solid #93c5fd; }
+
+.proof-local-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--subtle-bg);
+  border: 1px dashed var(--gray-400);
+  margin-bottom: 14px;
+}
+
+.proof-local-preview img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--gray-200);
+}
+
+.proof-local-preview span {
+  font-size: 0.82rem;
+  color: var(--dark-slate);
+  word-break: break-all;
+}
+
+@media (max-width: 992px) {
+  .live-order-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .confirm-header-actions {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .live-meta-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .live-meta-row strong {
+    text-align: left;
+  }
+
+  .bank-account-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bank-account-number {
+    font-size: 1.22rem;
+    word-break: break-word;
+  }
+
+  .bank-account-item small {
+    font-size: 0.94rem;
+  }
+
+  .order-confirmation-panel .confirm-actions {
+    margin-top: 18px;
+    padding-top: 18px;
+    gap: 14px;
+  }
+}
